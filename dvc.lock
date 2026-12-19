@@ -198,7 +198,7 @@ stages:
       size: 842142
     params:
       params.yaml:
-        experiment.batch_size: 16
+        experiment.batch_size: 32
         experiment.epochs: 30
         experiment.hidden_size: 32
         experiment.learning_rate: 0.01
