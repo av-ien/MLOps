@@ -27,7 +27,7 @@ The Wine dataset from scikit-learn is used.
 | HW 02 | Git | Completed |
 | HW 03 | DVC | Completed |
 | HW 04 | Testing | Completed |
-| HW 05 | MLflow | Pending |
+| HW 05 | MLflow | Completed |
 | HW 06 | DVC experiments and PyTorch | Pending |
 | HW 07 | Model Registry and ONNX | Pending |
 | HW 08 | Docker | Pending |
@@ -456,6 +456,172 @@ Evaluation metrics are stored in Git.
 - Ruff and ty checks passed.
 
 
+
+## HW 05. MLflow experiment tracking
+
+### Objectives
+
+- Deploy a local MLflow Tracking Server.
+- Configure backend and artifact storage.
+- Track model parameters, metrics and artifacts.
+- Log training loss for every epoch.
+- Compare different hyperparameter configurations.
+- Select a model using validation metrics.
+- Evaluate the selected model on the test split.
+
+### MLflow infrastructure
+
+| Component | Configuration |
+|---|---|
+| Tracking URI | http://127.0.0.1:5001 |
+| Backend store | SQLite |
+| Artifact store | Local filesystem |
+| Experiment | Wine Classification |
+
+Start the tracking server:
+
+```bash
+mkdir -p mlflow_storage/artifacts
+
+uv run mlflow server \
+  --backend-store-uri sqlite:///mlflow_storage/mlflow.db \
+  --artifacts-destination ./mlflow_storage/artifacts \
+  --host 127.0.0.1 \
+  --port 5001
+```
+
+Open the MLflow UI at http://127.0.0.1:5001.
+
+### Dataset splitting
+
+The previous test split was preserved.
+The development dataset was divided into training
+and validation subsets.
+
+| Split | Samples |
+|---|---:|
+| Train | 113 |
+| Validation | 29 |
+| Test | 36 |
+| Total | 178 |
+
+The scaler was fitted exclusively on the training subset.
+
+Hyperparameter selection was based on validation metrics.
+
+### Hyperparameter experiments
+
+| Experiment | Learning rate | Epochs | Hidden size |
+|---|---:|---:|---:|
+| Baseline | 0.01 | 100 | 32 |
+| Low LR | 0.001 | 100 | 32 |
+| High LR | 0.05 | 100 | 32 |
+| Fewer epochs | 0.01 | 30 | 32 |
+| Larger hidden | 0.01 | 100 | 64 |
+
+All five configurations achieved the same validation
+accuracy and macro F1-score on this split.
+
+### Training curves
+
+![MLflow training curves](reports/mlflow_training_curves.png)
+
+### Experimental results
+
+| Experiment | Final training loss | Val. Accuracy | Val. Macro F1 |
+|---|---:|---:|---:|
+| Baseline | 0.000145 | 0.965517 | 0.967059 |
+| Low LR | 0.016198 | 0.965517 | 0.967059 |
+| High LR | 0.000007 | 0.965517 | 0.967059 |
+| Fewer epochs | 0.001169 | 0.965517 | 0.967059 |
+| Larger hidden | 0.000080 | 0.965517 | 0.967059 |
+
+### Selected configuration
+
+| Parameter | Value |
+|---|---|
+| Run | mlp-fewer-epochs |
+| Learning rate | 0.01 |
+| Epochs | 30 |
+| Hidden size | 32 |
+| Validation accuracy | 0.965517 |
+| Validation macro F1 | 0.967059 |
+| Test accuracy | 0.972222 |
+| Test macro F1 | 0.970962 |
+
+The selected model requires 70% fewer training epochs
+than the original MLP configuration while maintaining
+the same validation metrics.
+
+The dataset is small, so the results do not establish
+universally optimal hyperparameters.
+
+### Tracked information
+
+- Model architecture and training parameters.
+- Random seed and dataset sizes.
+- Training loss for each epoch.
+- Validation accuracy and macro F1.
+- Test metrics for the selected configuration.
+- Model weights and fitted scaler.
+- Experiment metadata and tags.
+
+### Reproduce experiments
+
+Start the MLflow tracking server in a separate terminal.
+
+```bash
+uv sync --locked
+uv run python -m mlops.download_data
+uv run python scripts/run_experiments.py
+uv run python scripts/evaluate_best.py
+uv run python scripts/export_experiments.py
+uv run python scripts/plot_experiments.py
+```
+
+### Exported reports
+
+- [Experiment comparison](reports/mlflow_experiments.csv)
+- [Selected model report](reports/mlflow_best.json)
+- [Training curves](reports/mlflow_training_curves.png)
+
+The local MLflow database and artifact storage
+are excluded from Git.
+
+### Automated testing
+
+Four additional tests were implemented for experiment
+data preparation, reproducibility and MLflow logging.
+
+Mock objects are used to test tracking calls without
+requiring a running MLflow server.
+
+| Metric | Result |
+|---|---:|
+| Passed tests | 39 |
+| Failed tests | 0 |
+| Overall package coverage | 95.30% |
+| experiments.py coverage | 100% |
+| Minimum coverage threshold | 90% |
+
+### DVC integration
+
+The existing five-stage DVC pipeline was reproduced
+after updating project dependencies.
+
+The original baseline models were preserved.
+
+### Results
+
+- Local MLflow tracking infrastructure configured.
+- Five hyperparameter experiments completed.
+- Training histories and model artifacts logged.
+- Selected model evaluated on the test split.
+- Experiment results exported to reproducible reports.
+- All 39 automated tests passed.
+- Overall package coverage reached 95.30%.
+
+
 ## Tools
 
 - Python 3.12
@@ -471,6 +637,8 @@ Evaluation metrics are stored in Git.
 - Pytest
 - pytest-cov
 - Hypothesis
+- MLflow
+- Matplotlib
 
 ## References
 
@@ -485,3 +653,6 @@ Evaluation metrics are stored in Git.
 - https://docs.pytest.org/
 - https://hypothesis.readthedocs.io/
 - https://pytest-cov.readthedocs.io/
+
+- https://mlflow.org/docs/latest/
+- https://matplotlib.org/stable/
