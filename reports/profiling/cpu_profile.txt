@@ -1,0 +1,31 @@
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg       CPU Mem  Self CPU Mem    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+enumerate(DataLoader)#_SingleProcessDataLoaderIter._...        11.93%     617.359us        29.13%       1.507ms     167.475us       6.62 KB      -1.77 KB             9  
+                                          backward_pass        13.69%     708.361us        24.50%       1.268ms     158.471us       1.61 KB         -32 B             8  
+                                         optimizer_step         0.92%      47.419us        20.54%       1.063ms     132.892us           0 B           0 B             8  
+                               Optimizer.step#Adam.step        10.22%     528.697us        19.63%       1.016ms     126.964us           0 B     -34.19 KB             8  
+                                           forward_pass         2.61%     135.175us        17.02%     881.002us     110.125us      14.14 KB     -15.44 KB             8  
+                                           aten::linear         0.32%      16.414us        13.20%     682.990us      42.687us      15.45 KB           0 B            16  
+                                         aten::randperm         4.55%     235.342us         9.12%     471.981us     117.995us       1.77 KB         -16 B             4  
+                                            aten::stack         6.34%     328.147us         8.79%     454.980us      28.436us       6.62 KB           0 B            16  
+                                                aten::t         6.04%     312.722us         7.51%     388.690us       5.398us           0 B           0 B            72  
+                                            aten::addmm         6.36%     329.187us         6.98%     361.018us      22.564us      15.45 KB      15.45 KB            16  
+                                       loss_calculation         2.30%     118.836us         6.27%     324.597us      40.575us       1.36 KB         -28 B             8  
+                                               aten::to         0.86%      44.543us         4.30%     222.597us       1.637us         512 B           0 B           136  
+    autograd::engine::evaluate_function: AddmmBackward0         0.82%      42.584us         4.06%     210.136us      13.133us      15.77 KB     -15.45 KB            16  
+                               aten::cross_entropy_loss         1.00%      51.880us         3.98%     205.761us      25.720us       1.39 KB           0 B             8  
+                                           aten::select         2.91%     150.759us         3.77%     195.262us       0.864us           0 B           0 B           226  
+                                             aten::add_         1.35%      69.626us         3.67%     189.883us       2.967us           0 B        -256 B            64  
+                                         aten::_to_copy         1.63%      84.542us         3.44%     178.054us       1.391us         512 B           0 B           128  
+                                         AddmmBackward0         0.48%      24.961us         2.51%     130.133us       8.133us      30.12 KB           0 B            16  
+                                              zero_grad         1.09%      56.376us         2.36%     122.338us      15.292us     -14.96 KB           0 B             8  
+autograd::engine::evaluate_function: NllLossBackward...         0.29%      14.751us         2.33%     120.797us      15.100us       1.29 KB         -32 B             8  
+                                      aten::log_softmax         0.25%      12.748us         2.27%     117.339us      14.667us       1.32 KB           0 B             8  
+                                       NllLossBackward0         0.18%       9.125us         2.05%     106.046us      13.256us       1.32 KB           0 B             8  
+                                       aten::as_strided         2.02%     104.513us         2.02%     104.513us       0.240us           0 B           0 B           435  
+                                     aten::_log_softmax         2.00%     103.506us         2.00%     103.506us      12.938us       1.32 KB       1.32 KB             8  
+                                              aten::div         0.91%      47.166us         1.89%      97.917us       3.060us      17.09 KB      16.97 KB            32  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 5.175ms
+

@@ -28,7 +28,7 @@ The Wine dataset from scikit-learn is used.
 | HW 03 | DVC | Completed |
 | HW 04 | Testing | Completed |
 | HW 05 | MLflow | Completed |
-| HW 06 | DVC experiments and PyTorch | Pending |
+| HW 06 | DVC experiments and PyTorch | Completed |
 | HW 07 | Model Registry and ONNX | Pending |
 | HW 08 | Docker | Pending |
 | HW 09 | Docker Compose | Pending |
@@ -622,6 +622,237 @@ The original baseline models were preserved.
 - Overall package coverage reached 95.30%.
 
 
+
+## HW 06. DVC Experiments and PyTorch profiling
+
+### Objectives
+
+- Manage hyperparameters using YAML configuration.
+- Integrate DVC, MLflow and PyTorch.
+- Run and compare parameterized DVC experiments.
+- Restore experiment configurations.
+- Profile neural network training operations.
+- Analyze CPU execution time and memory allocation.
+- Extend automated testing.
+
+### Experiment configuration
+
+Hyperparameters are stored in `params.yaml`.
+
+```yaml
+experiment:
+  learning_rate: 0.001
+  epochs: 30
+  hidden_size: 32
+  batch_size: 16
+```
+
+The configuration is loaded and validated by
+`src/mlops/experiment_config.py`.
+
+### DVC and MLflow integration
+
+```mermaid
+graph TD
+    A[params.yaml] --> B[DVC Experiments]
+    C[Wine dataset] --> B
+    B --> D[PyTorch training]
+    D --> E[MLflow Tracking]
+    D --> F[DVC metrics]
+    E --> G[Parameters, loss, model artifacts]
+    F --> H[Experiment comparison]
+```
+
+The DVC pipeline contains six stages:
+
+- prepare
+- train
+- evaluate
+- train_torch
+- evaluate_torch
+- experiment
+
+The parameterized experiment stage requires
+a running MLflow Tracking Server.
+
+### DVC experiments
+
+Six controlled experiments were conducted by changing
+individual hyperparameters.
+
+| Experiment | LR | Epochs | Hidden | Batch | Val. Accuracy | Val. F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline | 0.01 | 30 | 32 | 16 | 0.965517 | 0.967059 |
+| exp-epochs-10 | 0.01 | 10 | 32 | 16 | 0.965517 | 0.967059 |
+| exp-epochs-5 | 0.01 | 5 | 32 | 16 | 0.965517 | 0.967059 |
+| exp-low-lr | 0.001 | 30 | 32 | 16 | 1.000000 | 1.000000 |
+| exp-high-lr | 0.05 | 30 | 32 | 16 | 0.965517 | 0.967059 |
+| exp-small-hidden | 0.01 | 30 | 16 | 16 | 0.965517 | 0.967059 |
+| exp-large-batch | 0.01 | 30 | 32 | 32 | 0.965517 | 0.967059 |
+
+### Experiment management
+
+Start the MLflow Tracking Server as described in HW05
+before running parameterized experiments.
+
+Run an experiment:
+
+```bash
+uv run dvc exp run \
+  --name exp-epochs-10 \
+  -S experiment.epochs=10 \
+  experiment
+```
+
+Compare experiments:
+
+```bash
+uv run dvc exp show --no-pager
+uv run dvc exp list
+```
+
+Restore an experiment:
+
+```bash
+uv run dvc exp apply exp-low-lr
+```
+
+Publish experiment references:
+
+```bash
+uv run dvc exp push origin exp-low-lr
+uv run dvc exp list -A origin
+```
+
+The original experiments are associated with
+baseline commit `852befe`.
+
+### Selected configuration
+
+The `exp-low-lr` experiment achieved the highest
+validation macro F1-score among the investigated
+configurations.
+
+| Parameter | Value |
+|---|---:|
+| Learning rate | 0.001 |
+| Epochs | 30 |
+| Hidden size | 32 |
+| Batch size | 16 |
+| Validation accuracy | 1.0 |
+| Validation macro F1 | 1.0 |
+| Final training loss | 0.129881 |
+
+The selected configuration was restored using
+`dvc exp apply`.
+
+The validation dataset contains only 29 samples.
+Perfect validation metrics do not establish perfect
+generalization to unseen datasets.
+
+### PyTorch profiling
+
+CPU profiling was performed using `torch.profiler`.
+
+The profiled configuration used learning rate 0.01,
+hidden size 32 and batch size 16, corresponding to
+the `exp-epochs-10` experiment.
+
+One warm-up epoch and one profiled epoch were executed.
+
+```bash
+uv run python scripts/profile_training.py
+```
+
+### CPU profiling results
+
+| Operation | CPU total time, ms | CPU total, % |
+|---|---:|---:|
+| DataLoader | 1.507 | 29.13 |
+| Backward pass | 1.268 | 24.50 |
+| Optimizer step | 1.063 | 20.54 |
+| Forward pass | 0.881 | 17.02 |
+| Loss calculation | 0.325 | 6.27 |
+| Zero grad | 0.122 | 2.36 |
+
+Total self CPU time: 5.175 ms.
+
+Trace duration: approximately 11.670 ms.
+
+Data loading accounted for the largest share
+among the measured training stages.
+
+### Memory profiling results
+
+| Operation | Self CPU memory, KB |
+|---|---:|
+| aten::mm | 30.12 |
+| aten::sqrt | 17.09 |
+| aten::div | 16.97 |
+| aten::addmm | 15.45 |
+| aten::clamp_min | 14.12 |
+| aten::threshold_backward | 14.12 |
+
+These values represent memory accounting for individual
+operations, not peak process memory consumption.
+
+Some memory allocations occurred before profiling
+started and were not fully captured.
+
+### Profiling reports
+
+- [CPU profile](reports/profiling/cpu_profile.txt)
+- [Memory profile](reports/profiling/memory_profile.txt)
+- [Training trace](reports/profiling/training_trace.json)
+
+The Chrome trace can be visualized using
+[Perfetto UI](https://ui.perfetto.dev/).
+
+Profiling metrics and reports were also logged
+to the MLflow experiment
+`Wine Classification - Profiling`.
+
+### Experiment reports
+
+- [Full experiment report](reports/dvc_experiments.csv)
+- [Experiment summary](reports/dvc_experiments_summary.csv)
+
+The MLflow database and binary model artifacts
+are stored locally and excluded from Git.
+
+### Automated testing
+
+Eleven additional tests were implemented.
+
+| Test module | Tests |
+|---|---:|
+| test_experiment_config.py | 10 |
+| test_dvc_experiment.py | 1 |
+
+| Metric | Result |
+|---|---:|
+| Total passed tests | 50 |
+| Failed tests | 0 |
+| Overall package coverage | 95.44% |
+| Configuration module coverage | 100% |
+| DVC experiment module coverage | 91% |
+| Minimum coverage threshold | 90% |
+
+MLflow interactions are mocked in automated tests,
+so the test suite does not require a tracking server.
+
+### Results
+
+- Parameterized experiment configuration implemented.
+- Six DVC experiments successfully completed.
+- DVC and MLflow integrated.
+- Best configuration restored.
+- CPU and memory profiling performed.
+- Training trace visualized in Perfetto.
+- Fifty automated tests passed.
+- Overall package coverage reached 95.44%.
+
+
 ## Tools
 
 - Python 3.12
@@ -639,6 +870,9 @@ The original baseline models were preserved.
 - Hypothesis
 - MLflow
 - Matplotlib
+- PyYAML
+- PyTorch Profiler
+- Perfetto
 
 ## References
 
@@ -656,3 +890,7 @@ The original baseline models were preserved.
 
 - https://mlflow.org/docs/latest/
 - https://matplotlib.org/stable/
+
+- https://dvc.org/doc/command-reference/exp
+- https://pytorch.org/docs/stable/profiler.html
+- https://ui.perfetto.dev/
