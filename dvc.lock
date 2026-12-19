@@ -17,8 +17,8 @@ stages:
       size: 1367
     - path: uv.lock
       hash: md5
-      md5: 92730717b1d3845f9e8cfae624912755
-      size: 537534
+      md5: bd79ccf4c0db18ec1789dc66ad8b2088
+      size: 665909
     outs:
     - path: data/processed
       hash: md5
@@ -42,8 +42,8 @@ stages:
       size: 876
     - path: uv.lock
       hash: md5
-      md5: 92730717b1d3845f9e8cfae624912755
-      size: 537534
+      md5: bd79ccf4c0db18ec1789dc66ad8b2088
+      size: 665909
     outs:
     - path: models/model.joblib
       hash: md5
@@ -70,10 +70,82 @@ stages:
       size: 412
     - path: uv.lock
       hash: md5
-      md5: 92730717b1d3845f9e8cfae624912755
-      size: 537534
+      md5: bd79ccf4c0db18ec1789dc66ad8b2088
+      size: 665909
     outs:
     - path: reports/metrics.json
+      hash: md5
+      md5: 885a6b2bed89e9d560dd6c3b8373c28f
+      size: 75
+  train_torch:
+    cmd: uv run python -m mlops.train_torch
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: f19ad04b03eddb59b89ee34f6957875d
+      size: 36593
+    - path: src/mlops/config.py
+      hash: md5
+      md5: b4e8ff5bb603dc12084d3df785b58cad
+      size: 416
+    - path: src/mlops/dataset.py
+      hash: md5
+      md5: e7716c990ca8c85bcb3d63e7840b317c
+      size: 1032
+    - path: src/mlops/model.py
+      hash: md5
+      md5: 1ee9ec0ee098c9e780562d59fff674a9
+      size: 736
+    - path: src/mlops/train_torch.py
+      hash: md5
+      md5: 9cb77dddb98d1c81057622e203c062ff
+      size: 1975
+    - path: uv.lock
+      hash: md5
+      md5: bd79ccf4c0db18ec1789dc66ad8b2088
+      size: 665909
+    outs:
+    - path: models/wine_classifier.pt
+      hash: md5
+      md5: 36d4cd79cdd37e754092e27d1d36a846
+      size: 4781
+  evaluate_torch:
+    cmd: uv run python -m mlops.evaluate_torch
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: bae9c576eb4af428c9bdd62ae2fd7f04
+      size: 9413
+    - path: models/wine_classifier.pt
+      hash: md5
+      md5: 36d4cd79cdd37e754092e27d1d36a846
+      size: 4781
+    - path: src/mlops/config.py
+      hash: md5
+      md5: b4e8ff5bb603dc12084d3df785b58cad
+      size: 416
+    - path: src/mlops/dataset.py
+      hash: md5
+      md5: e7716c990ca8c85bcb3d63e7840b317c
+      size: 1032
+    - path: src/mlops/evaluate_torch.py
+      hash: md5
+      md5: 4895e15628392520b649d7cd5af81b81
+      size: 1705
+    - path: src/mlops/metrics.py
+      hash: md5
+      md5: 6e74047fa8774ba4fb6d33264e063e7a
+      size: 412
+    - path: src/mlops/model.py
+      hash: md5
+      md5: 1ee9ec0ee098c9e780562d59fff674a9
+      size: 736
+    - path: uv.lock
+      hash: md5
+      md5: bd79ccf4c0db18ec1789dc66ad8b2088
+      size: 665909
+    outs:
+    - path: reports/torch_metrics.json
       hash: md5
       md5: 885a6b2bed89e9d560dd6c3b8373c28f
       size: 75

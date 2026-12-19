@@ -26,7 +26,7 @@ The Wine dataset from scikit-learn is used.
 | HW 01 | Python project setup | Completed |
 | HW 02 | Git | Completed |
 | HW 03 | DVC | Completed |
-| HW 04 | Testing | Pending |
+| HW 04 | Testing | Completed |
 | HW 05 | MLflow | Pending |
 | HW 06 | DVC experiments and PyTorch | Pending |
 | HW 07 | Model Registry and ONNX | Pending |
@@ -289,6 +289,173 @@ Datasets and binary model artifacts are managed by DVC.
 Evaluation metrics are stored directly in Git.
 
 
+
+## HW 04. PyTorch and automated testing
+
+### Objectives
+
+- Implement a neural network using PyTorch.
+- Develop reproducible data loading and training.
+- Compare the neural network with the baseline model.
+- Apply the Red-Green-Refactor development approach.
+- Implement automated tests using pytest.
+- Measure and improve test coverage.
+- Integrate PyTorch training and evaluation into DVC.
+
+### Model architecture
+
+A multilayer perceptron is used for wine classification:
+
+```mermaid
+graph LR
+    A[13 input features] --> B[Linear: 32 neurons]
+    B --> C[ReLU]
+    C --> D[Linear: 3 classes]
+```
+
+| Parameter | Value |
+|---|---|
+| Input features | 13 |
+| Hidden neurons | 32 |
+| Output classes | 3 |
+| Trainable parameters | 547 |
+| Optimizer | Adam |
+| Loss function | CrossEntropyLoss |
+| Learning rate | 0.01 |
+| Epochs | 100 |
+| Batch size | 16 |
+| Random seed | 42 |
+| Device | CPU |
+
+### Training
+
+```bash
+uv run python -m mlops.train_torch
+uv run python -m mlops.evaluate_torch
+```
+
+Training loss decreased from 0.812979 to 0.000093
+over 100 epochs.
+
+### Model comparison
+
+Both models were evaluated on the same test split.
+
+| Model | Accuracy | Macro F1 |
+|---|---:|---:|
+| Logistic Regression | 0.972222 | 0.970962 |
+| PyTorch MLP | 0.972222 | 0.970962 |
+
+The experiment demonstrates comparable predictive
+performance for both models on this test split.
+
+### Red-Green-Refactor
+
+The input validation module was implemented using
+a test-first development approach.
+
+1. Red: tests were created before the implementation.
+2. Green: the validation function was implemented,
+   and all five tests passed.
+3. Refactor: the hardcoded feature count was replaced
+   with the configuration parameter.
+
+### Automated testing
+
+The test suite includes unit, integration, smoke,
+property-based and end-to-end tests.
+
+| Test module | Tests |
+|---|---:|
+| test_baseline.py | 5 |
+| test_dataset.py | 7 |
+| test_e2e.py | 1 |
+| test_evaluation.py | 1 |
+| test_metrics.py | 4 |
+| test_model.py | 7 |
+| test_properties.py | 3 |
+| test_training.py | 2 |
+| test_validation.py | 5 |
+| **Total** | **35** |
+
+Testing techniques:
+
+- Shared pytest fixtures.
+- Test parametrization.
+- Exception testing.
+- Temporary directories.
+- Dependency replacement using monkeypatch.
+- Property-based testing with Hypothesis.
+- Floating-point comparisons using pytest.approx.
+
+### Run tests
+
+```bash
+uv run pytest -v
+```
+
+### Test coverage
+
+```bash
+uv run pytest --cov=mlops --cov-branch     --cov-report=term-missing     --cov-report=html     --cov-report=xml
+```
+
+| Metric | Result |
+|---|---:|
+| Passed tests | 35 |
+| Failed tests | 0 |
+| Initial coverage | 56% |
+| Final coverage | 94% |
+| Coverage improvement | 38 percentage points |
+| Minimum coverage threshold | 90% |
+
+The remaining uncovered lines are script entry points.
+
+### DVC integration
+
+The DVC pipeline was extended to include PyTorch
+training and evaluation.
+
+```mermaid
+graph TD
+    A[Wine dataset] --> B[Prepare]
+    B --> C[Train baseline]
+    B --> D[Train PyTorch]
+    C --> E[Evaluate baseline]
+    D --> F[Evaluate PyTorch]
+    B --> E
+    B --> F
+```
+
+The pipeline contains five stages:
+
+- prepare
+- train
+- evaluate
+- train_torch
+- evaluate_torch
+
+Run the complete pipeline:
+
+```bash
+uv run python -m mlops.download_data
+uv run dvc repro
+uv run dvc metrics show
+```
+
+Both model artifacts are tracked using DVC.
+Evaluation metrics are stored in Git.
+
+### Results
+
+- PyTorch model implemented and trained.
+- 35 automated tests successfully passed.
+- Overall test coverage increased from 56% to 94%.
+- Both models integrated into the DVC pipeline.
+- Model artifacts uploaded to local DVC remote.
+- Ruff and ty checks passed.
+
+
 ## Tools
 
 - Python 3.12
@@ -300,6 +467,10 @@ Evaluation metrics are stored directly in Git.
 - Scikit-learn
 - DVC
 - Joblib
+- PyTorch
+- Pytest
+- pytest-cov
+- Hypothesis
 
 ## References
 
@@ -309,3 +480,8 @@ Evaluation metrics are stored directly in Git.
 - https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_wine.html
 
 - https://dvc.org/doc
+
+- https://pytorch.org/docs/stable/
+- https://docs.pytest.org/
+- https://hypothesis.readthedocs.io/
+- https://pytest-cov.readthedocs.io/
