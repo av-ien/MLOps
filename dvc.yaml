@@ -1,0 +1,32 @@
+stages:
+  prepare:
+    cmd: uv run python -m mlops.prepare
+    deps:
+      - data/raw/wine.csv
+      - src/mlops/prepare.py
+      - src/mlops/config.py
+      - uv.lock
+    outs:
+      - data/processed
+
+  train:
+    cmd: uv run python -m mlops.train
+    deps:
+      - data/processed/train.csv
+      - src/mlops/train.py
+      - src/mlops/config.py
+      - uv.lock
+    outs:
+      - models/model.joblib
+
+  evaluate:
+    cmd: uv run python -m mlops.evaluate
+    deps:
+      - data/processed/test.csv
+      - models/model.joblib
+      - src/mlops/evaluate.py
+      - src/mlops/metrics.py
+      - uv.lock
+    metrics:
+      - reports/metrics.json:
+          cache: false
