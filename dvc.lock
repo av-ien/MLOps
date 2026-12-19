@@ -1,0 +1,79 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: uv run python -m mlops.prepare
+    deps:
+    - path: data/raw/wine.csv
+      hash: md5
+      md5: 2925c4a8cd201c79d97d3d283429ef23
+      size: 12261
+    - path: src/mlops/config.py
+      hash: md5
+      md5: b4e8ff5bb603dc12084d3df785b58cad
+      size: 416
+    - path: src/mlops/prepare.py
+      hash: md5
+      md5: 22c27c7a96e0965a7ed0e22ab799874a
+      size: 1367
+    - path: uv.lock
+      hash: md5
+      md5: 92730717b1d3845f9e8cfae624912755
+      size: 537534
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: c6567a0270dad9c59a286e73fa59e478.dir
+      size: 47334
+      nfiles: 3
+  train:
+    cmd: uv run python -m mlops.train
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: f19ad04b03eddb59b89ee34f6957875d
+      size: 36593
+    - path: src/mlops/config.py
+      hash: md5
+      md5: b4e8ff5bb603dc12084d3df785b58cad
+      size: 416
+    - path: src/mlops/train.py
+      hash: md5
+      md5: 81ccc40c639f147e44555e1de8872843
+      size: 876
+    - path: uv.lock
+      hash: md5
+      md5: 92730717b1d3845f9e8cfae624912755
+      size: 537534
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 031097710e530fb1f54ae228b8a720cd
+      size: 1664
+  evaluate:
+    cmd: uv run python -m mlops.evaluate
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: bae9c576eb4af428c9bdd62ae2fd7f04
+      size: 9413
+    - path: models/model.joblib
+      hash: md5
+      md5: 031097710e530fb1f54ae228b8a720cd
+      size: 1664
+    - path: src/mlops/evaluate.py
+      hash: md5
+      md5: 2174e1bec82086ff47fc171b395c658e
+      size: 881
+    - path: src/mlops/metrics.py
+      hash: md5
+      md5: 6e74047fa8774ba4fb6d33264e063e7a
+      size: 412
+    - path: uv.lock
+      hash: md5
+      md5: 92730717b1d3845f9e8cfae624912755
+      size: 537534
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 885a6b2bed89e9d560dd6c3b8373c28f
+      size: 75

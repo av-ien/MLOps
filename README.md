@@ -25,7 +25,7 @@ The Wine dataset from scikit-learn is used.
 |---|---|---|
 | HW 01 | Python project setup | Completed |
 | HW 02 | Git | Completed |
-| HW 03 | DVC | Pending |
+| HW 03 | DVC | Completed |
 | HW 04 | Testing | Pending |
 | HW 05 | MLflow | Pending |
 | HW 06 | DVC experiments and PyTorch | Pending |
@@ -178,6 +178,117 @@ git status
 - All code quality checks passed.
 
 
+
+## HW 03. Data Version Control
+
+### Objectives
+
+- Initialize a DVC repository.
+- Configure local remote storage.
+- Version the original dataset.
+- Create a reproducible ML pipeline.
+- Track model artifacts and evaluation metrics.
+- Verify pipeline state and data restoration.
+
+### DVC remote
+
+A local directory outside the Git repository is used
+as the default DVC remote.
+
+```bash
+mkdir -p ../mlops-dvc-storage
+dvc remote add -d local-storage ../mlops-dvc-storage
+```
+
+The remote configuration is stored in `.dvc/config`.
+
+The actual remote storage is local and is not included
+in the GitHub repository.
+
+### Dataset versioning
+
+The original Wine dataset is exported to
+`data/raw/wine.csv` and tracked using DVC.
+
+| Property | Value |
+|---|---|
+| Samples | 178 |
+| Features | 13 |
+| Classes | 3 |
+| CSV size | 12261 bytes |
+| MD5 | 2925c4a8cd201c79d97d3d283429ef23 |
+
+### Pipeline
+
+The pipeline consists of three stages:
+
+```mermaid
+graph TD
+    A[Raw Wine dataset] --> B[Prepare]
+    B --> C[Train]
+    B --> D[Evaluate]
+    C --> D
+    D --> E[Metrics]
+```
+
+| Stage | Script | Description |
+|---|---|---|
+| Prepare | prepare.py | Stratified split and standardization |
+| Train | train.py | Logistic Regression training |
+| Evaluate | evaluate.py | Test metrics calculation |
+
+### Reproduce the pipeline
+
+```bash
+uv sync --locked
+
+uv run python -m mlops.download_data
+uv run dvc repro
+
+uv run dvc metrics show
+uv run dvc dag
+uv run dvc status
+```
+
+The original dataset can be regenerated directly
+from scikit-learn without access to the author's
+local DVC remote.
+
+### Remote storage
+
+On a machine with access to the configured remote:
+
+```bash
+uv run dvc push
+uv run dvc pull
+uv run dvc status -c
+```
+
+### Experimental results
+
+The dataset was divided into training and test sets
+using a stratified split with random seed 42.
+
+| Property | Value |
+|---|---:|
+| Training samples | 142 |
+| Test samples | 36 |
+| Accuracy | 0.972222 |
+| Macro F1-score | 0.970962 |
+
+The baseline classifier is Logistic Regression.
+
+### Reproducibility
+
+A second execution of `dvc repro` skipped all three
+stages because their dependencies and outputs
+had not changed.
+
+Both `dvc.yaml` and `dvc.lock` are tracked in Git.
+Datasets and binary model artifacts are managed by DVC.
+Evaluation metrics are stored directly in Git.
+
+
 ## Tools
 
 - Python 3.12
@@ -187,6 +298,8 @@ git status
 - NumPy
 - Pandas
 - Scikit-learn
+- DVC
+- Joblib
 
 ## References
 
@@ -194,3 +307,5 @@ git status
 - https://docs.astral.sh/ruff/
 - https://docs.astral.sh/ty/
 - https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_wine.html
+
+- https://dvc.org/doc
