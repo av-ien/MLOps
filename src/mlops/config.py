@@ -10,7 +10,7 @@ class TrainingConfig:
     random_state: int = 42
     test_size: float = 0.2
     learning_rate: float = 0.01
-    epochs: int = 50
+    epochs: int = 100
     batch_size: int = 16
     hidden_size: int = 32
     input_size: int = 13
