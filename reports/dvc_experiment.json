@@ -1,4 +1,4 @@
 {
-    "val_accuracy": 0.9655172413793104,
-    "val_f1_macro": 0.9670588235294119
+    "val_accuracy": 1.0,
+    "val_f1_macro": 1.0
 }

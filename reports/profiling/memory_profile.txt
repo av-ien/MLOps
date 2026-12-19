@@ -1,0 +1,31 @@
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg       CPU Mem  Self CPU Mem    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         0.84%      43.373us         0.86%      44.750us       1.865us      30.12 KB      30.12 KB            24  
+                                             aten::sqrt         0.50%      25.833us         0.50%      25.833us       0.807us      17.09 KB      17.09 KB            32  
+                                              aten::div         0.91%      47.166us         1.89%      97.917us       3.060us      17.09 KB      16.97 KB            32  
+                                            aten::addmm         6.36%     329.187us         6.98%     361.018us      22.564us      15.45 KB      15.45 KB            16  
+                                        aten::clamp_min         0.20%      10.253us         0.20%      10.253us       1.282us      14.12 KB      14.12 KB             8  
+                               aten::threshold_backward         0.17%       8.669us         0.17%       8.669us       1.084us      14.12 KB      14.12 KB             8  
+                                              aten::cat         0.73%      37.960us         1.01%      52.167us       3.260us       6.62 KB       6.62 KB            16  
+                                            aten::empty         0.10%       5.418us         0.10%       5.418us       1.806us       1.77 KB       1.77 KB             3  
+                                     aten::_log_softmax         2.00%     103.506us         2.00%     103.506us      12.938us       1.32 KB       1.32 KB             8  
+                                aten::nll_loss_backward         1.86%      96.089us         1.87%      96.921us      12.115us       1.32 KB       1.32 KB             8  
+                       aten::_log_softmax_backward_data         1.03%      53.127us         1.03%      53.127us       6.641us       1.32 KB       1.32 KB             8  
+                                              aten::sum         0.48%      24.835us         0.56%      28.920us       1.808us       1.09 KB       1.09 KB            16  
+                                    aten::empty_strided         1.28%      66.211us         1.28%      66.211us       0.487us         544 B         544 B           136  
+                                 aten::nll_loss_forward         0.44%      22.584us         0.44%      22.584us       2.823us          64 B          64 B             8  
+                                    aten::scalar_tensor         0.03%       1.625us         0.03%       1.625us       0.812us          16 B          16 B             2  
+                                          aten::random_         0.08%       4.042us         0.08%       4.042us       4.042us           0 B           0 B             1  
+                                             aten::item         0.29%      15.210us         0.39%      20.334us       0.616us           0 B           0 B            33  
+                              aten::_local_scalar_dense         0.10%       5.124us         0.10%       5.124us       0.155us           0 B           0 B            33  
+                                          aten::resize_         0.02%       0.793us         0.02%       0.793us       0.198us           0 B           0 B             4  
+                                     aten::resolve_conj         0.05%       2.668us         0.05%       2.668us       0.030us           0 B           0 B            90  
+                                      aten::resolve_neg         0.00%       0.084us         0.00%       0.084us       0.042us           0 B           0 B             2  
+                                           aten::select         2.91%     150.759us         3.77%     195.262us       0.864us           0 B           0 B           226  
+                                       aten::as_strided         2.02%     104.513us         2.02%     104.513us       0.240us           0 B           0 B           435  
+                                            aten::stack         6.34%     328.147us         8.79%     454.980us      28.436us       6.62 KB           0 B            16  
+                                           aten::narrow         0.12%       6.249us         0.27%      14.207us       1.776us           0 B           0 B             8  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 5.175ms
+
