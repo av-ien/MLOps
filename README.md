@@ -29,7 +29,7 @@ The Wine dataset from scikit-learn is used.
 | HW 04 | Testing | Completed |
 | HW 05 | MLflow | Completed |
 | HW 06 | DVC experiments and PyTorch | Completed |
-| HW 07 | Model Registry and ONNX | Pending |
+| HW 07 | Model Registry and ONNX | Completed |
 | HW 08 | Docker | Pending |
 | HW 09 | Docker Compose | Pending |
 | HW 10 | Docker in ML | Pending |
@@ -853,6 +853,256 @@ so the test suite does not require a tracking server.
 - Overall package coverage reached 95.44%.
 
 
+
+## HW 07. MLflow Model Registry and ONNX
+
+### Objectives
+
+- Register trained models in MLflow Model Registry.
+- Manage model versions and aliases.
+- Integrate feature standardization into the model.
+- Export the selected model to ONNX.
+- Validate prediction equivalence.
+- Benchmark inference performance.
+- Version the ONNX artifact using DVC.
+- Extend automated testing.
+
+### Model Registry
+
+Two trained models were registered under the name
+`WineClassifier`.
+
+| Version | Alias | Source | Validation Macro F1 |
+|---|---|---|---:|
+| 1 | baseline | HW05 fewer epochs | 0.967059 |
+| 2 | champion | HW06 low learning rate | 1.000000 |
+
+Both versions were successfully registered
+and reached READY status.
+
+The aliases allow applications to access registered
+models without hardcoding version numbers.
+
+The selected model can be addressed using:
+
+```text
+models:/WineClassifier@champion
+```
+
+### Inference architecture
+
+Feature standardization was embedded into
+the neural network before model registration.
+
+```mermaid
+graph LR
+    A[Raw features] --> B[Standardization]
+    B --> C[Linear 13 to 32]
+    C --> D[ReLU]
+    D --> E[Linear 32 to 3]
+    E --> F[Softmax]
+    F --> G[Class probabilities]
+```
+
+The preprocessing parameters are registered
+as PyTorch buffers and exported together with
+the neural network.
+
+No external scaler is required for ONNX inference.
+
+### ONNX export
+
+| Property | Value |
+|---|---|
+| Registered model | WineClassifier |
+| Model version | 2 |
+| Alias | champion |
+| Opset | 18 |
+| File size | 13809 bytes |
+| Input features | 13 |
+| Output classes | 3 |
+| Dynamic batch size | Supported |
+| Embedded preprocessing | Yes |
+| Execution provider | CPUExecutionProvider |
+
+The exported model was successfully validated
+using ONNX Checker.
+
+Batch sizes 1, 3, 5, 16, 36 and 178
+were successfully tested.
+
+### Prediction equivalence
+
+PyTorch and ONNX Runtime were evaluated
+on the same test split.
+
+| Metric | PyTorch | ONNX Runtime |
+|---|---:|---:|
+| Accuracy | 0.972222 | 0.972222 |
+| Macro F1 | 0.970962 | 0.970962 |
+
+| Conversion validation | Result |
+|---|---:|
+| Test samples | 36 |
+| Maximum absolute difference | 5.960464e-08 |
+| Mean absolute difference | 4.209276e-09 |
+| Prediction agreement | 100.00% |
+| Identical predicted classes | True |
+
+The conversion preserved all predicted class labels
+on the investigated test split.
+
+### Inference benchmark
+
+Both inference engines were evaluated on CPU
+using identical input arrays and one computational
+thread per engine.
+
+Benchmark configuration:
+
+- Warm-up iterations: 50.
+- Measured iterations: 1000 per configuration.
+- Batch sizes: 1, 16, 36, 178 and 1024.
+- Model loading excluded from measurements.
+- Input validation excluded from measurements.
+
+| Batch size | PyTorch median, ms | ONNX median, ms | Speedup |
+|---:|---:|---:|---:|
+| 1 | 0.035125 | 0.005333 | 6.59x |
+| 16 | 0.047083 | 0.006125 | 7.69x |
+| 36 | 0.051584 | 0.007166 | 7.20x |
+| 178 | 0.071208 | 0.014771 | 4.82x |
+| 1024 | 0.135104 | 0.061167 | 2.21x |
+
+![Inference benchmark](reports/onnx_benchmark.png)
+
+ONNX Runtime was faster for every investigated
+batch size on the local machine.
+
+Maximum measured speedup was
+7.69x.
+
+These measurements are hardware-specific and
+should not be generalized to all neural networks.
+
+### Reproduce model registration and export
+
+Start the MLflow Tracking Server as described
+in HW05.
+
+The source experiments from HW05 and HW06
+must be available in MLflow.
+
+On a fresh installation, reproduce the source
+experiments before registering models.
+
+```bash
+uv sync --locked
+
+uv run python -m mlops.download_data
+
+uv run python scripts/run_experiments.py
+uv run python -m mlops.dvc_experiment
+
+uv run python scripts/register_models.py
+uv run python scripts/export_onnx.py
+uv run python scripts/compare_onnx.py
+uv run python scripts/benchmark_onnx.py
+```
+
+Repeated model registration creates additional
+model versions in MLflow.
+
+### ONNX inference
+
+After obtaining the exported ONNX artifact,
+inference does not require PyTorch or MLflow
+in the prediction module itself.
+
+```python
+from mlops.onnx_inference import ONNXPredictor
+
+predictor = ONNXPredictor(
+    "models/wine_classifier.onnx"
+)
+
+features = [[
+    14.23, 1.71, 2.43, 15.6, 127.0,
+    2.8, 3.06, 0.28, 2.29, 5.64,
+    1.04, 3.92, 1065.0
+]]
+
+probabilities = predictor.predict_proba(features)
+predictions = predictor.predict(features)
+
+print(probabilities)
+print(predictions)
+```
+
+### DVC model versioning
+
+The ONNX model is tracked using DVC.
+
+```bash
+uv run dvc add models/wine_classifier.onnx
+uv run dvc push
+```
+
+Restore the model on a machine with access
+to the configured DVC remote:
+
+```bash
+uv run dvc pull models/wine_classifier.onnx.dvc
+```
+
+The binary model is excluded from Git.
+Only its DVC metadata is committed.
+
+The configured remote storage is local.
+Users without access to it must reproduce
+the model using the source experiment workflow.
+
+### Exported reports
+
+- [ONNX export metadata](reports/onnx_export.json)
+- [Prediction comparison](reports/onnx_comparison.json)
+- [Benchmark data](reports/onnx_benchmark.csv)
+- [Benchmark plot](reports/onnx_benchmark.png)
+
+### Automated testing
+
+Eighteen additional tests were implemented.
+
+| Test module | Tests |
+|---|---:|
+| test_inference_model.py | 6 |
+| test_onnx_inference.py | 12 |
+
+| Metric | Result |
+|---|---:|
+| Total passed tests | 68 |
+| Failed tests | 0 |
+| Overall package coverage | 95.97% |
+| Inference model coverage | 100% |
+| ONNX inference coverage | 100% |
+| Minimum coverage threshold | 90% |
+
+Tests use temporary ONNX models and do not require
+access to MLflow or DVC remote storage.
+
+### Results
+
+- Two model versions registered in MLflow.
+- Model aliases configured.
+- Preprocessing embedded into the inference model.
+- Champion model successfully exported to ONNX.
+- Prediction equivalence verified.
+- CPU inference benchmark completed.
+- ONNX artifact versioned using DVC.
+- All 68 automated tests passed.
+- Overall package coverage reached 95.97%.
+
+
 ## Tools
 
 - Python 3.12
@@ -873,6 +1123,9 @@ so the test suite does not require a tracking server.
 - PyYAML
 - PyTorch Profiler
 - Perfetto
+- ONNX
+- ONNX Runtime
+- ONNX Script
 
 ## References
 
@@ -894,3 +1147,7 @@ so the test suite does not require a tracking server.
 - https://dvc.org/doc/command-reference/exp
 - https://pytorch.org/docs/stable/profiler.html
 - https://ui.perfetto.dev/
+
+- https://onnx.ai/
+- https://onnxruntime.ai/
+- https://mlflow.org/docs/latest/ml/model-registry/

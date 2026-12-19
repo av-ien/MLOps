@@ -1,0 +1,17 @@
+{
+    "model_version": "2",
+    "test_samples": 36,
+    "max_absolute_difference": 5.960464477539063e-08,
+    "mean_absolute_difference": 4.2092760388356965e-09,
+    "probabilities_close": true,
+    "identical_predictions": true,
+    "prediction_agreement": 1.0,
+    "pytorch_metrics": {
+        "accuracy": 0.9722222222222222,
+        "f1_macro": 0.9709618874773139
+    },
+    "onnx_metrics": {
+        "accuracy": 0.9722222222222222,
+        "f1_macro": 0.9709618874773139
+    }
+}

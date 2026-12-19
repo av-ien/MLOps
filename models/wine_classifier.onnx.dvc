@@ -1,0 +1,5 @@
+outs:
+- md5: 133b32e5a9b7394cdd06f6ec24bcbbf4
+  size: 13809
+  hash: md5
+  path: wine_classifier.onnx

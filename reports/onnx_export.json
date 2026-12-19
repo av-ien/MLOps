@@ -1,0 +1,13 @@
+{
+    "registered_model": "WineClassifier",
+    "model_version": "2",
+    "alias": "champion",
+    "source_run_id": "d5d676eb7d684adaa5dddbae200016aa",
+    "onnx_path": "models/wine_classifier.onnx",
+    "opset_version": 18,
+    "size_bytes": 13809,
+    "input_features": 13,
+    "output_classes": 3,
+    "dynamic_batch": true,
+    "embedded_preprocessing": true
+}
