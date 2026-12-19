@@ -149,3 +149,61 @@ stages:
       hash: md5
       md5: 885a6b2bed89e9d560dd6c3b8373c28f
       size: 75
+  experiment:
+    cmd: uv run python -m mlops.dvc_experiment
+    deps:
+    - path: data/raw/wine.csv
+      hash: md5
+      md5: 2925c4a8cd201c79d97d3d283429ef23
+      size: 12261
+    - path: src/mlops/config.py
+      hash: md5
+      md5: b4e8ff5bb603dc12084d3df785b58cad
+      size: 416
+    - path: src/mlops/dataset.py
+      hash: md5
+      md5: e7716c990ca8c85bcb3d63e7840b317c
+      size: 1032
+    - path: src/mlops/dvc_experiment.py
+      hash: md5
+      md5: 516c6e4703d461caf5c795914ed8551d
+      size: 1562
+    - path: src/mlops/evaluate_torch.py
+      hash: md5
+      md5: 4895e15628392520b649d7cd5af81b81
+      size: 1705
+    - path: src/mlops/experiment_config.py
+      hash: md5
+      md5: d71d2124f837e4148e53ee040bb166a0
+      size: 937
+    - path: src/mlops/experiments.py
+      hash: md5
+      md5: 28de5513c24a4d49b02b95b7a8363663
+      size: 5004
+    - path: src/mlops/metrics.py
+      hash: md5
+      md5: 6e74047fa8774ba4fb6d33264e063e7a
+      size: 412
+    - path: src/mlops/model.py
+      hash: md5
+      md5: 1ee9ec0ee098c9e780562d59fff674a9
+      size: 736
+    - path: src/mlops/train_torch.py
+      hash: md5
+      md5: 9cb77dddb98d1c81057622e203c062ff
+      size: 1975
+    - path: uv.lock
+      hash: md5
+      md5: add8cddd43dacf055fb4ccdb7a70cd20
+      size: 842142
+    params:
+      params.yaml:
+        experiment.batch_size: 16
+        experiment.epochs: 30
+        experiment.hidden_size: 32
+        experiment.learning_rate: 0.01
+    outs:
+    - path: reports/dvc_experiment.json
+      hash: md5
+      md5: c81a7588c58561527bd375dcbc46fe66
+      size: 83

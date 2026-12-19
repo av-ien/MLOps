@@ -57,3 +57,26 @@ stages:
     metrics:
       - reports/torch_metrics.json:
           cache: false
+
+  experiment:
+    cmd: uv run python -m mlops.dvc_experiment
+    deps:
+      - data/raw/wine.csv
+      - src/mlops/dvc_experiment.py
+      - src/mlops/experiment_config.py
+      - src/mlops/experiments.py
+      - src/mlops/model.py
+      - src/mlops/dataset.py
+      - src/mlops/train_torch.py
+      - src/mlops/evaluate_torch.py
+      - src/mlops/metrics.py
+      - src/mlops/config.py
+      - uv.lock
+    params:
+      - experiment.learning_rate
+      - experiment.epochs
+      - experiment.hidden_size
+      - experiment.batch_size
+    metrics:
+      - reports/dvc_experiment.json:
+          cache: false
