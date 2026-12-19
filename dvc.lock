@@ -201,7 +201,7 @@ stages:
         experiment.batch_size: 16
         experiment.epochs: 30
         experiment.hidden_size: 32
-        experiment.learning_rate: 0.01
+        experiment.learning_rate: 0.05
     outs:
     - path: reports/dvc_experiment.json
       hash: md5
