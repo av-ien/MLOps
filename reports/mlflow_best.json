@@ -1,0 +1,11 @@
+{
+    "selected_run": "mlp-fewer-epochs",
+    "run_id": "fdba097bc51140b99625b330b0f44c7d",
+    "epochs": 30,
+    "hidden_size": 32,
+    "learning_rate": 0.01,
+    "val_accuracy": 0.9655172413793104,
+    "val_f1_macro": 0.9670588235294119,
+    "test_accuracy": 0.9722222222222222,
+    "test_f1_macro": 0.9709618874773139
+}
