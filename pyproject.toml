@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "dvc>=3.67.1",
+    "fastapi>=0.168.3",
     "joblib>=1.6.0",
     "matplotlib>=3.11.2",
     "mlflow>=3.18.2",
@@ -20,6 +21,7 @@ dependencies = [
     "pyyaml>=6.0.5",
     "scikit-learn>=1.10.0",
     "torch>=2.16.0",
+    "uvicorn>=0.58.0",
 ]
 
 [project.scripts]
@@ -31,6 +33,8 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
+    "httpx2>=2.18.1",
     "hypothesis>=6.177.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",

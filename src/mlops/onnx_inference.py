@@ -40,10 +40,8 @@ class ONNXPredictor:
         for sample in features:
             validate_features(sample)
 
-        data = np.asarray(
-            features,
-            dtype=np.float32,
-        )
+        with np.errstate(over="ignore"):
+            data = np.asarray(features, dtype=np.float32)
 
         if not np.isfinite(data).all():
             raise ValueError("Input exceeds float32 range")
