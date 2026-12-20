@@ -1,0 +1,15 @@
+{
+    "stage_resources": 4,
+    "production_resources": 8,
+    "stage_replicas": 1,
+    "production_replicas": 2,
+    "conditional_mlflow_verified": true,
+    "conditional_secret_verified": true,
+    "existing_pvc_verified": true,
+    "new_pvc_verified": true,
+    "pvc_retention_annotation_verified": true,
+    "image_override_verified": true,
+    "config_override_verified": true,
+    "nodeport_verified": true,
+    "chart_validation_passed": true
+}

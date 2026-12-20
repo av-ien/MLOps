@@ -1,0 +1,77 @@
+{{- if .Values.mlflow.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "wine-mlops.fullname" . }}-mlflow
+  labels:
+    {{- include "wine-mlops.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.mlflow.replicaCount }}
+
+  selector:
+    matchLabels:
+      {{- include "wine-mlops.mlflowSelector" . | nindent 6 }}
+
+  strategy:
+    type: Recreate
+
+  template:
+    metadata:
+      labels:
+        {{- include "wine-mlops.mlflowSelector" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/mlflow-configmap.yaml") . | sha256sum }}
+
+    spec:
+      terminationGracePeriodSeconds: 60
+
+      containers:
+        - name: mlflow
+          image: "{{ .Values.mlflow.image.repository }}:{{ .Values.mlflow.image.tag }}"
+          imagePullPolicy: {{ .Values.mlflow.image.pullPolicy }}
+
+          ports:
+            - name: http
+              containerPort: {{ .Values.mlflow.service.port }}
+
+          args:
+            - mlflow
+            - server
+            - --host
+            - $(MLFLOW_HOST)
+            - --port
+            - $(MLFLOW_PORT)
+            - --backend-store-uri
+            - $(MLFLOW_BACKEND_STORE_URI)
+            - --artifacts-destination
+            - $(MLFLOW_ARTIFACTS_DESTINATION)
+            - --allowed-hosts
+            - {{ printf "localhost:*,127.0.0.1:*,%s-mlflow:*,%s-mlflow.%s.svc.cluster.local:*" (include "wine-mlops.fullname" .) (include "wine-mlops.fullname" .) .Release.Namespace | quote }}
+            - --workers
+            - $(MLFLOW_WORKERS)
+
+          envFrom:
+            - configMapRef:
+                name: {{ include "wine-mlops.fullname" . }}-mlflow-config
+
+          resources:
+            {{- toYaml .Values.mlflow.resources | nindent 12 }}
+
+          startupProbe:
+            {{- toYaml .Values.mlflow.startupProbe | nindent 12 }}
+
+          readinessProbe:
+            {{- toYaml .Values.mlflow.readinessProbe | nindent 12 }}
+
+          livenessProbe:
+            {{- toYaml .Values.mlflow.livenessProbe | nindent 12 }}
+
+          volumeMounts:
+            - name: mlflow-storage
+              mountPath: /mlflow
+
+      volumes:
+        - name: mlflow-storage
+          persistentVolumeClaim:
+            claimName: {{ .Values.mlflow.persistence.existingClaim | default (printf "%s-mlflow-data" (include "wine-mlops.fullname" .)) | quote }}
+{{- end }}

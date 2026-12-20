@@ -1,0 +1,25 @@
+environment: production
+
+api:
+  replicaCount: 2
+
+  image:
+    tag: v1
+
+  config:
+    logLevel: INFO
+    trackingUri: http://mlflow.production.svc.cluster.local:5000
+
+  service:
+    type: ClusterIP
+
+  resources:
+    requests:
+      cpu: 200m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 256Mi
+
+mlflow:
+  enabled: true

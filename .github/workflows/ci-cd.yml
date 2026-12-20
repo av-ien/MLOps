@@ -101,6 +101,7 @@ jobs:
     needs:
       - quality
       - tests
+      - helm
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
@@ -191,3 +192,55 @@ jobs:
 
           docker push "$IMAGE:latest"
           docker push "$IMAGE:sha-${GITHUB_SHA}"
+
+  helm:
+    name: Helm Chart Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Helm
+        uses: azure/setup-helm@v5.0.1
+        with:
+          version: "v4.3.3"
+
+      - name: Check Helm version
+        run: helm version
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.14.0"
+          enable-cache: true
+
+      - name: Install Python
+        run: uv python install 3.12.16
+
+      - name: Install dependencies
+        run: uv sync --locked --python 3.12.16
+
+      - name: Lint default chart
+        run: helm lint helm/wine-mlops
+
+      - name: Lint stage configuration
+        run: |
+          helm lint helm/wine-mlops \
+            -f helm/wine-mlops/values-stage.yaml
+
+      - name: Lint production configuration
+        run: |
+          helm lint helm/wine-mlops \
+            -f helm/wine-mlops/values-production.yaml
+
+      - name: Validate rendered resources
+        run: uv run --locked python scripts/check_helm_chart.py
+
+      - name: Upload Helm validation report
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: helm-validation
+          path: reports/helm_chart_validation.json
+          retention-days: 14

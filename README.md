@@ -2281,6 +2281,167 @@ container image publication. Automatic deployment to
 Kubernetes is not implemented in HW13.
 
 
+
+## HW14 — Helm
+
+### Objective
+
+Package Kubernetes resources into a reusable Helm Chart
+and manage application installation, configuration,
+upgrades and rollbacks.
+
+### Implementation
+
+- Created a custom Helm Chart named wine-mlops.
+- Configured Chart metadata and versioning.
+- Parameterized Docker images, replica counts, resources,
+  environment variables and service configuration.
+- Created separate stage and production values files.
+- Implemented reusable Helm helper templates.
+- Added conditional API, MLflow and Secret resources.
+- Supported new and existing PersistentVolumeClaims.
+- Added configuration checksums to trigger Pod recreation.
+- Preserved non-root Secret access using fsGroup.
+- Validated templates using Helm lint and server dry runs.
+- Installed, upgraded and rolled back a Helm release.
+- Integrated Helm validation into GitHub Actions.
+
+### Environment configuration
+
+| Parameter | Stage | Production |
+| --- | --- | --- |
+| API replicas | 1 | 2 |
+| Log level | DEBUG | INFO |
+| MLflow enabled | No | Yes |
+| CPU request | 100m | 200m |
+| Rendered resources | 4 | 8 |
+
+### Deployment experiment
+
+A separate helm-stage namespace was created in the
+lightweight Kind cluster.
+
+The existing FastAPI and MLflow deployments in the stage
+namespace were preserved.
+
+The Helm-managed API was connected to the existing
+MLflow service through Kubernetes DNS.
+
+### Helm release history
+
+| Revision | Operation | Image | Log level | Service |
+| --- | --- | --- | --- | --- |
+| 1 | Install | wine-classifier:v1 | DEBUG | ClusterIP |
+| 2 | Upgrade | wine-classifier:v2 | WARNING | NodePort |
+| 3 | Rollback to 1 | wine-classifier:v1 | DEBUG | ClusterIP |
+
+The upgrade changed the Docker image, ONNX model,
+configuration and service type.
+
+The rollback restored the initial configuration and
+the original ONNX model.
+
+SHA-256 checksums were used to verify model identity.
+
+### Results
+
+| Metric | Result |
+| --- | --- |
+| Helm version | 4.3.3 |
+| Chart version | 0.1.0 |
+| Helm lint checks | 3/3 passed |
+| Stage server dry run | Passed |
+| Production server dry run | Passed |
+| Helm install | Passed |
+| Helm upgrade | Passed |
+| Helm rollback | Passed |
+| NodePort 30081 | Healthy |
+| Original ONNX model restored | Verified |
+| Secret access | Passed |
+| Non-root user | UID 999 |
+| Cross-namespace MLflow access | Passed |
+| Existing PVC | Bound |
+| Preserved MLflow runs | 2/2 |
+| Final application container restarts | 0 |
+| Local chart validation | Passed |
+| Pytest | 95 passed |
+| Code coverage | 96.77% |
+| Ruff and ty | Passed |
+| DVC pipeline | Up to date |
+
+### Reproduce the deployment
+
+The lightweight Kind cluster and local Docker images
+from previous assignments are required.
+
+```bash
+helm upgrade --install wine-helm helm/wine-mlops   --namespace helm-stage   --create-namespace   -f helm/wine-mlops/values-stage.yaml   --wait   --rollback-on-failure   --timeout 5m
+```
+
+### Upgrade
+
+```bash
+helm upgrade wine-helm helm/wine-mlops   --namespace helm-stage   -f helm/wine-mlops/values-stage.yaml   --set api.image.tag=v2   --set api.config.modelPath=/app/models/container_wine_classifier.onnx   --set api.config.logLevel=WARNING   --set api.service.type=NodePort   --wait   --rollback-on-failure   --timeout 5m
+```
+
+### Rollback
+
+```bash
+helm rollback wine-helm 1   --namespace helm-stage   --wait   --timeout 5m
+```
+
+### Validation
+
+```bash
+helm lint helm/wine-mlops
+
+helm lint helm/wine-mlops   -f helm/wine-mlops/values-stage.yaml
+
+helm lint helm/wine-mlops   -f helm/wine-mlops/values-production.yaml
+
+uv run python scripts/check_helm_chart.py
+
+helm history wine-helm -n helm-stage
+```
+
+### CI/CD integration
+
+A Helm Chart Validation job was added to the existing
+GitHub Actions workflow.
+
+The job checks chart syntax, environment-specific values,
+conditional resources, PVC configuration and parameter
+overrides.
+
+Docker image building depends on successful code quality,
+testing and Helm validation jobs.
+
+### Reports
+
+- reports/helm_chart_validation.json
+- reports/helm_deployment_validation.json
+- reports/helm_release_history.json
+
+### Limitations
+
+- Production configuration was validated through rendering
+  and server dry run but was not deployed.
+- Helm-managed MLflow was not started due to local
+  hardware constraints.
+- The existing MLflow deployment and persistent storage
+  remain managed separately.
+- Automatic rollback after an intentionally failed upgrade
+  was not tested.
+- Manual rollback was successfully verified.
+- Demonstration Secret values are not real credentials.
+- LOG_LEVEL demonstrates configuration management rather
+  than application logging behavior.
+- Automatic deployment from GitHub Actions to the local
+  Kubernetes cluster is not configured.
+- The Recreate deployment strategy may cause temporary
+  application downtime.
+
+
 ## Tools
 
 - Python 3.12

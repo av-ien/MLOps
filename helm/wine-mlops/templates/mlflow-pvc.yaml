@@ -1,0 +1,17 @@
+{{- if and .Values.mlflow.enabled (not .Values.mlflow.persistence.existingClaim) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "wine-mlops.fullname" . }}-mlflow-data
+  labels:
+    {{- include "wine-mlops.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: {{ .Values.mlflow.persistence.storageClass | quote }}
+  resources:
+    requests:
+      storage: {{ .Values.mlflow.persistence.size }}
+{{- end }}
