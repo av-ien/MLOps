@@ -1,0 +1,61 @@
+{
+    "airflow_version": "3.1.7",
+    "deployment_mode": "standalone",
+    "architecture": "linux/arm64",
+    "ml_worker_image": "wine-training:hw10",
+    "ml_pipeline_tasks": 7,
+    "diagnostics_tasks": 2,
+    "schedule": "0 6 * * *",
+    "successful_dag_runs": 3,
+    "successful_task_instances": 16,
+    "scheduled_run_verified": true,
+    "manual_run_verified": true,
+    "xcom_verified": true,
+    "filesensor_waiting_verified": true,
+    "filesensor_reschedule_verified": true,
+    "automatic_retry_verified": true,
+    "duplicate_run_rejected": true,
+    "diagnostics_run_id": "hw15-diagnostics-001",
+    "diagnostics_duration_seconds": 100.43,
+    "training_runs": [
+        {
+            "run_id": "scheduled__2026-12-20T06:00:00+00:00",
+            "run_key": "5866c87e139221a0abb2604dbb9ce9c76ae8eaa462c43c0f2cae97ae5b73e471",
+            "status": "success",
+            "metrics": {
+                "accuracy": 0.9722222222222222,
+                "f1_macro": 0.9709618874773139
+            },
+            "onnx_validation": {
+                "onnx_validated": true,
+                "embedded_preprocessing": true,
+                "prediction_agreement": true,
+                "test_samples": 36,
+                "onnx_size_bytes": 10806,
+                "onnx_sha256": "f15022eade9c4a35d52a039df87411417c0f8d39eb662b7ae5347686f0e28837"
+            }
+        },
+        {
+            "run_id": "hw15-manual-001",
+            "run_key": "4c4afa20e36a930df1817dbbaba25d2939d3112a48e324926602d7b16d92053f",
+            "status": "success",
+            "metrics": {
+                "accuracy": 0.9722222222222222,
+                "f1_macro": 0.9709618874773139
+            },
+            "onnx_validation": {
+                "onnx_validated": true,
+                "embedded_preprocessing": true,
+                "prediction_agreement": true,
+                "test_samples": 36,
+                "onnx_size_bytes": 10806,
+                "onnx_sha256": "f15022eade9c4a35d52a039df87411417c0f8d39eb662b7ae5347686f0e28837"
+            }
+        }
+    ],
+    "identical_metrics": true,
+    "identical_onnx_sha256": true,
+    "isolated_run_workspaces": true,
+    "dvc_pipeline_preserved": true,
+    "dvc_remote_in_sync": true
+}

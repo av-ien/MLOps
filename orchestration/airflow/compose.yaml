@@ -1,0 +1,78 @@
+name: mlops-hw15
+
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: wine-airflow:hw15
+    container_name: wine-airflow-hw15
+
+    command: standalone
+
+    ports:
+      - "127.0.0.1:8085:8080"
+
+    environment:
+      AIRFLOW_HOME: /opt/airflow
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__PARALLELISM: "2"
+      AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "1"
+      AIRFLOW__CORE__MAX_ACTIVE_RUNS_PER_DAG: "1"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: "1"
+
+      AIRFLOW_CONN_FS_DEFAULT: '{"conn_type":"fs","extra":{"path":"/workspace"}}'
+
+      ML_WORKSPACE: /workspace
+
+    volumes:
+      - ../../.local-backups/hw15/airflow-home:/opt/airflow
+      - ./dags:/opt/airflow/dags:ro
+      - ../../.local-backups/hw15/workspace:/workspace
+
+    cpus: 2.0
+    mem_limit: 2304m
+
+    restart: "no"
+
+    networks:
+      - airflow-network
+
+
+  ml-worker:
+    image: wine-training:hw10
+    container_name: wine-ml-worker-hw15
+    pull_policy: never
+
+    entrypoint:
+      - python
+      - /worker/server.py
+
+    environment:
+      PYTHONPATH: /project/src
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+
+    volumes:
+      - ../../src:/project/src:ro
+      - ./worker:/worker:ro
+      - ../../.local-backups/hw15/workspace:/workspace
+
+    cpus: 2.0
+    mem_limit: 1280m
+
+    restart: "no"
+
+    networks:
+      - airflow-network
+
+networks:
+  airflow-network:
+    driver: bridge

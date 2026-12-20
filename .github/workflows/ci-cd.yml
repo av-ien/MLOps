@@ -102,6 +102,7 @@ jobs:
       - quality
       - tests
       - helm
+      - airflow
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
@@ -243,4 +244,36 @@ jobs:
         with:
           name: helm-validation
           path: reports/helm_chart_validation.json
+          retention-days: 14
+
+  airflow:
+    name: Airflow DAG Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Pull Airflow image
+        run: docker pull apache/airflow:slim-3.1.7-python3.12
+
+      - name: Validate Airflow DAGs
+        run: |
+          set -o pipefail
+          mkdir -p ci-reports
+
+          docker run --rm \
+            --entrypoint python \
+            -v "$PWD/orchestration/airflow:/project:ro" \
+            apache/airflow:slim-3.1.7-python3.12 \
+            /project/tests/check_dags.py \
+            2>&1 | tee ci-reports/airflow-validation.txt
+
+      - name: Upload Airflow validation report
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: airflow-validation
+          path: ci-reports/airflow-validation.txt
           retention-days: 14

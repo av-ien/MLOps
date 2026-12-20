@@ -2442,6 +2442,213 @@ testing and Helm validation jobs.
   application downtime.
 
 
+
+## HW15 — Apache Airflow
+
+### Objective
+
+Automate the Wine classification ML pipeline using
+Apache Airflow and verify workflow orchestration,
+task dependencies, scheduling, file sensing,
+automatic retries and reproducibility.
+
+### Implementation
+
+- Deployed Apache Airflow 3.1.7 in Docker standalone mode.
+- Configured a lightweight Docker Compose environment.
+- Reused the existing CPU-based ML training image.
+- Implemented an internal HTTP-based ML Worker.
+- Configured isolated workspaces for individual DAG runs.
+- Implemented TaskFlow API tasks and XCom communication.
+- Added FileSensor with reschedule mode.
+- Configured daily scheduling and manual execution.
+- Implemented model quality gates.
+- Automated ONNX export with embedded preprocessing.
+- Verified automatic task retries.
+- Implemented automated DAG structure validation.
+- Integrated Airflow validation into GitHub Actions.
+
+### Architecture
+
+The orchestration and ML execution environments
+are separated into two Docker containers.
+
+The Airflow container manages DAG scheduling,
+task dependencies, execution states and monitoring.
+
+The ML Worker executes predefined Python modules
+using the training image created in HW10.
+
+The containers communicate through an internal
+Docker network and a shared workspace.
+
+The Docker socket is not mounted into Airflow.
+
+### ML pipeline DAG
+
+DAG ID: wine_ml_pipeline
+
+| Task | Description |
+| --- | --- |
+| download_data | Export Wine dataset to CSV |
+| wait_for_data | Verify dataset availability |
+| prepare_data | Split and standardize the dataset |
+| train_model | Train the PyTorch classifier |
+| evaluate_model | Calculate accuracy and macro-F1 |
+| validate_metrics | Enforce minimum quality thresholds |
+| export_model | Export and validate the ONNX model |
+
+### Scheduling configuration
+
+| Parameter | Value |
+| --- | --- |
+| Schedule | 0 6 * * * |
+| Execution time | 06:00 UTC daily |
+| Catchup | False |
+| Maximum active runs | 1 |
+| Maximum active tasks per DAG | 1 |
+| Task retries | 1 |
+| Retry delay | 15 seconds |
+| Execution timeout | 6 minutes |
+| Minimum accuracy | 0.90 |
+| Minimum macro-F1 | 0.90 |
+
+### Diagnostic DAG
+
+DAG ID: wine_airflow_diagnostics
+
+Two independent orchestration mechanisms were verified.
+
+The FileSensor experiment demonstrated that a task
+enters the up_for_reschedule state when the expected
+file is absent and succeeds after the file is created.
+
+The retry experiment intentionally failed the first
+task attempt and automatically completed the second
+attempt after a configured 30-second delay.
+
+A duplicate DAG run identifier was also rejected
+by Airflow.
+
+### Experimental results
+
+| Metric | Result |
+| --- | --- |
+| Airflow version | 3.1.7 |
+| Deployment architecture | Linux ARM64 |
+| ML pipeline tasks | 7 |
+| Diagnostic tasks | 2 |
+| Successful DAG runs | 3/3 |
+| Successful final task instances | 16/16 |
+| Scheduled ML run duration | 81.07 seconds |
+| Manual ML run duration | 50.50 seconds |
+| Diagnostic run duration | 100.43 seconds |
+| Training samples | 142 |
+| Test samples | 36 |
+| Training epochs | 100 |
+| Final training loss | 0.000093 |
+| Accuracy | 97.22% |
+| Macro-F1 | 97.10% |
+| ONNX prediction agreement | 100% |
+| ONNX model size | 10806 bytes |
+| Identical model checksums | Verified |
+| FileSensor reschedule | Verified |
+| Automatic retry | Verified |
+| DAG structure validation | Passed |
+| Pytest | 95 passed |
+| Code coverage | 96.77% |
+| Ruff and ty | Passed |
+| DVC pipeline | Up to date |
+
+### Reproducibility
+
+The scheduled and manual ML runs produced identical
+evaluation metrics and ONNX SHA-256 checksums.
+
+All outputs were stored in isolated run directories.
+
+The original DVC-tracked dataset and models were
+preserved without modification.
+
+### Run Airflow locally
+
+The Docker training image from HW10 is required.
+
+If it does not exist, build it first:
+
+```bash
+docker build   -f Dockerfile.training   -t wine-training:hw10 .
+```
+
+Create local runtime directories:
+
+```bash
+mkdir -p .local-backups/hw15/airflow-home
+mkdir -p .local-backups/hw15/workspace
+```
+
+Start Airflow and the ML Worker:
+
+```bash
+docker compose   -f orchestration/airflow/compose.yaml   up -d --build
+```
+
+Airflow UI:
+
+http://localhost:8085
+
+Check service health:
+
+```bash
+curl -fsS http://localhost:8085/api/v2/monitor/health
+```
+
+Trigger the ML pipeline:
+
+```bash
+docker exec wine-airflow-hw15   airflow dags unpause wine_ml_pipeline
+
+docker exec wine-airflow-hw15   airflow dags trigger wine_ml_pipeline
+```
+
+### Automated DAG validation
+
+```bash
+docker run --rm   --entrypoint python   -v "$PWD/orchestration/airflow:/project:ro"   wine-airflow:hw15   /project/tests/check_dags.py
+```
+
+### CI/CD integration
+
+An Airflow DAG Validation job was added to
+the GitHub Actions workflow.
+
+The job validates DAG imports, task dependencies,
+scheduling, FileSensor and retry configuration
+inside the official Airflow Docker image.
+
+Docker image publication depends on successful
+code quality, testing, Helm and Airflow validation.
+
+### Reports
+
+- reports/airflow_validation.json
+
+### Limitations
+
+- Airflow standalone mode is intended for local
+  educational development, not production deployment.
+- Full DAG execution was verified locally in Docker.
+- CI validates DAG definitions and configuration rather
+  than executing the entire ML pipeline.
+- The ML Worker uses an existing local training image.
+- Kubernetes was temporarily stopped to conserve memory.
+- Backfill execution was not experimentally tested.
+- Bitwise model reproducibility was verified for two runs
+  in the same execution environment.
+- Airflow runtime files, credentials and generated models
+  are excluded from Git.
+
+
 ## Tools
 
 - Python 3.12
@@ -2500,3 +2707,68 @@ testing and Helm validation jobs.
 - https://www.uvicorn.org/
 
 - https://docs.docker.com/compose/
+
+
+## Final Project Architecture
+
+The project implements an end-to-end MLOps lifecycle
+for the Scikit-learn Wine classification dataset.
+
+```mermaid
+flowchart TD
+    A[Wine Dataset] --> B[Data Versioning - DVC]
+    B --> C[Data Preparation]
+    C --> D[Model Training - PyTorch]
+    D --> E[Experiment Tracking - MLflow]
+    E --> F[Model Registry]
+    F --> G[ONNX Export]
+    G --> H[FastAPI Inference]
+    H --> I[Docker and Docker Compose]
+    I --> J[Kubernetes]
+    J --> K[Helm]
+
+    L[Apache Airflow] --> C
+    L --> D
+    L --> G
+
+    M[GitHub Actions] --> N[Code Quality]
+    M --> O[Automated Tests]
+    M --> P[Helm Validation]
+    M --> Q[Airflow Validation]
+
+    N --> R[Docker Build]
+    O --> R
+    P --> R
+    Q --> R
+
+    R --> S[GitHub Container Registry]
+```
+
+The diagram summarizes the components implemented
+throughout the course. Airflow and CI/CD train independent
+models and do not require the local MLflow registry.
+
+### Final project capabilities
+
+| Capability | Technology |
+| --- | --- |
+| Dependency management | uv |
+| Version control | Git and GitHub |
+| Code quality | Ruff and ty |
+| Data versioning | DVC |
+| Machine learning | Scikit-learn and PyTorch |
+| Automated testing | Pytest and Hypothesis |
+| Experiment tracking | MLflow |
+| Model registry | MLflow Model Registry |
+| Model optimization | ONNX Runtime |
+| Inference API | FastAPI |
+| Containerization | Docker |
+| Multi-container applications | Docker Compose |
+| Container orchestration | Kubernetes and Kind |
+| Persistent storage | Kubernetes PVC |
+| Application packaging | Helm |
+| CI/CD | GitHub Actions |
+| Container registry | GHCR |
+| Workflow orchestration | Apache Airflow |
+
+
