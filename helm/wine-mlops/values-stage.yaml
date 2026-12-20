@@ -1,0 +1,16 @@
+environment: stage
+
+api:
+  replicaCount: 1
+
+  image:
+    tag: v1
+
+  config:
+    logLevel: DEBUG
+
+  service:
+    type: ClusterIP
+
+mlflow:
+  enabled: false

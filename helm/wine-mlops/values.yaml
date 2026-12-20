@@ -1,0 +1,112 @@
+environment: stage
+
+api:
+  enabled: true
+  replicaCount: 1
+
+  image:
+    repository: wine-classifier
+    tag: v1
+    pullPolicy: Never
+
+  containerPort: 8000
+
+  service:
+    type: ClusterIP
+    port: 8000
+    nodePort: 30081
+
+  config:
+    appName: Wine Classification API
+    modelPath: /app/models/wine_classifier.onnx
+    logLevel: INFO
+    trackingUri: http://mlflow.stage.svc.cluster.local:5000
+
+  secret:
+    enabled: true
+    apiToken: hw14-demo-token
+    servicePassword: hw14-demo-password
+
+  securityContext:
+    fsGroup: 999
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: 8000
+    initialDelaySeconds: 2
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 8000
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+mlflow:
+  enabled: false
+  replicaCount: 1
+
+  image:
+    repository: wine-mlflow
+    tag: hw09
+    pullPolicy: Never
+
+  service:
+    port: 5000
+
+  config:
+    host: "0.0.0.0"
+    backendStoreUri: sqlite:////mlflow/mlflow.db
+    artifactsDestination: /mlflow/artifacts
+    workers: 1
+
+  persistence:
+    existingClaim: ""
+    storageClass: standard
+    size: 2Gi
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 1024Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+
+  startupProbe:
+    httpGet:
+      path: /health
+      port: 5000
+    periodSeconds: 10
+    timeoutSeconds: 10
+    failureThreshold: 60
+
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: 5000
+    periodSeconds: 15
+    timeoutSeconds: 10
+    failureThreshold: 5
+
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 5000
+    periodSeconds: 20
+    timeoutSeconds: 10
+    failureThreshold: 5

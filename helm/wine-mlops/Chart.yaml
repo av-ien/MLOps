@@ -1,0 +1,16 @@
+apiVersion: v2
+name: wine-mlops
+description: Wine classification API and MLflow tracking server
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+
+maintainers:
+  - name: Valeriia Komnik
+
+keywords:
+  - mlops
+  - fastapi
+  - onnx
+  - mlflow
+  - kubernetes

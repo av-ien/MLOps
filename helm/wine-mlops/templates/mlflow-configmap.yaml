@@ -1,0 +1,18 @@
+{{- if .Values.mlflow.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "wine-mlops.fullname" . }}-mlflow-config
+  labels:
+    {{- include "wine-mlops.labels" . | nindent 4 }}
+data:
+  MLFLOW_HOST: {{ .Values.mlflow.config.host | quote }}
+  MLFLOW_PORT: {{ .Values.mlflow.service.port | quote }}
+  MLFLOW_BACKEND_STORE_URI: {{ .Values.mlflow.config.backendStoreUri | quote }}
+  MLFLOW_ARTIFACTS_DESTINATION: {{ .Values.mlflow.config.artifactsDestination | quote }}
+  MLFLOW_WORKERS: {{ .Values.mlflow.config.workers | quote }}
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  NUMEXPR_NUM_THREADS: "1"
+{{- end }}

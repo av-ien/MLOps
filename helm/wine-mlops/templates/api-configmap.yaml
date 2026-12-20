@@ -1,0 +1,34 @@
+{{- if .Values.api.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "wine-mlops.fullname" . }}-api-config
+  labels:
+    {{- include "wine-mlops.labels" . | nindent 4 }}
+data:
+  APP_ENV: {{ .Values.environment | quote }}
+  APP_NAME: {{ .Values.api.config.appName | quote }}
+  MODEL_PATH: {{ .Values.api.config.modelPath | quote }}
+  LOG_LEVEL: {{ .Values.api.config.logLevel | quote }}
+  {{- if .Values.mlflow.enabled }}
+  MLFLOW_TRACKING_URI: {{ printf "http://%s-mlflow:%v" (include "wine-mlops.fullname" .) .Values.mlflow.service.port | quote }}
+  {{- else }}
+  MLFLOW_TRACKING_URI: {{ .Values.api.config.trackingUri | quote }}
+  {{- end }}
+
+  application.yaml: |
+    application:
+      name: {{ .Values.api.config.appName | quote }}
+      environment: {{ .Values.environment | quote }}
+      version: {{ .Chart.AppVersion | quote }}
+
+    model:
+      name: WineClassifier
+      format: ONNX
+      input_features: 13
+      output_classes: 3
+
+    inference:
+      provider: CPUExecutionProvider
+      max_batch_size: 1024
+{{- end }}
