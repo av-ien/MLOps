@@ -1,0 +1,5 @@
+outs:
+- md5: ecd34d04d53662a0315adcdeb068ea21
+  size: 11577
+  hash: md5
+  path: container_wine_classifier.onnx

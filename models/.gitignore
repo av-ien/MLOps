@@ -1,3 +1,4 @@
 /model.joblib
 /wine_classifier.pt
 /wine_classifier.onnx
+/container_wine_classifier.onnx

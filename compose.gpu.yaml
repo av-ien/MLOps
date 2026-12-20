@@ -1,0 +1,22 @@
+services:
+  trainer:
+    image: wine-training:hw10-cuda
+
+    platform: linux/amd64
+
+    build:
+      args:
+        TORCH_VERSION: ${TORCH_GPU_VERSION:-2.16.0}
+        TORCH_INDEX_URL: ${TORCH_CUDA_INDEX_URL:-https://download.pytorch.org/whl/cu130}
+
+    environment:
+      TRAIN_DEVICE: cuda
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities:
+                - gpu

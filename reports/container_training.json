@@ -1,0 +1,21 @@
+{
+    "experiment_id": "2",
+    "run_id": "4883f217954b49a3b163fef4fad18d52",
+    "run_name": "container-cpu-a320bf06",
+    "platform": "Linux",
+    "architecture": "aarch64",
+    "python_version": "3.12.16",
+    "torch_version": "2.16.0+cpu",
+    "requested_device": "cpu",
+    "selected_device": "cpu",
+    "cuda_available": false,
+    "mps_available": false,
+    "cpu_threads": 2,
+    "learning_rate": 0.001,
+    "epochs": 30,
+    "hidden_size": 32,
+    "batch_size": 16,
+    "val_accuracy": 1.0,
+    "val_f1_macro": 1.0,
+    "experiment_execution_seconds": 2.026738
+}

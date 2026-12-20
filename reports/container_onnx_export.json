@@ -1,0 +1,10 @@
+{
+    "source_run_id": "4883f217954b49a3b163fef4fad18d52",
+    "training_device": "cpu",
+    "onnx_path": "models/container_wine_classifier.onnx",
+    "size_bytes": 11577,
+    "sha256": "d2acddf535e9e7735cf46caddb314e8717478c21c208aa5166d3655c6b919663",
+    "dynamic_batch": true,
+    "embedded_preprocessing": true,
+    "opset_version": 18
+}

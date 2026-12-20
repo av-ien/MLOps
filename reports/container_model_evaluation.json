@@ -1,0 +1,10 @@
+{
+    "source_run_id": "4883f217954b49a3b163fef4fad18d52",
+    "test_samples": 36,
+    "test_accuracy": 0.9722222222222222,
+    "test_f1_macro": 0.9709618874773139,
+    "correct_predictions": 35,
+    "same_classes_as_hw07": true,
+    "probabilities_close": true,
+    "max_probability_difference": 1.1920928955078125e-07
+}

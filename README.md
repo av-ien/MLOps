@@ -32,7 +32,7 @@ The Wine dataset from scikit-learn is used.
 | HW 07 | Model Registry and ONNX | Completed |
 | HW 08 | Docker | Completed |
 | HW 09 | Docker Compose | Completed |
-| HW 10 | Docker in ML | Pending |
+| HW 10 | Docker in ML | Completed |
 | HW 11 | Kubernetes | Pending |
 | HW 12 | Kubernetes configuration | Pending |
 | HW 13 | CI/CD | Pending |
@@ -1589,6 +1589,276 @@ is stopped or removed without the volume deletion flag.
 - Inference equivalence confirmed.
 - Integration checks passed.
 - All 83 automated tests passed.
+
+
+
+## HW 10. Docker in Machine Learning
+
+### Objectives
+
+- Containerize PyTorch training.
+- Implement CPU, CUDA and MPS device selection.
+- Separate training and inference environments.
+- Configure resource limits.
+- Track containerized experiments using MLflow.
+- Export the trained model to ONNX.
+- Version the exported model with DVC.
+- Prepare an optional NVIDIA GPU configuration.
+
+### Architecture
+
+```mermaid
+graph TD
+    A[DVC dataset] --> B[Training container]
+    C[params.yaml] --> B
+    B --> D[MLflow tracking]
+    D --> E[Model weights and scaler]
+    E --> F[ONNX export]
+    F --> G[DVC model storage]
+    F --> H[Inference container]
+    H --> I[REST API]
+```
+
+### Device selection
+
+The module `src/mlops/device.py` supports:
+
+| Device | Description |
+|---|---|
+| cpu | Explicit CPU execution |
+| cuda | NVIDIA GPU |
+| mps | Native Apple Silicon GPU |
+| auto | Automatic device selection |
+
+Explicit requests for unavailable devices raise
+an error instead of silently falling back to CPU.
+
+Training and evaluation functions automatically move
+input tensors to the model device.
+
+The default device remains CPU for compatibility
+with previous experiments.
+
+### Training container
+
+The training environment is defined in
+`Dockerfile.training`.
+
+A separate `requirements-training.txt` file
+contains the training dependencies.
+
+The PyTorch package index can be configured
+using Docker build arguments.
+
+The dataset and configuration are mounted
+as read-only files.
+
+Training results are written to the host reports
+directory and the containerized MLflow server.
+
+### Build and execute CPU training
+
+Ensure that the raw Wine dataset is available.
+
+If necessary, recreate the dataset:
+
+```bash
+uv sync --locked
+uv run python -m mlops.download_data
+```
+
+Build the training image:
+
+```bash
+docker compose -f compose.yaml -f compose.training.yaml build trainer
+```
+
+Start MLflow:
+
+```bash
+docker compose -f compose.yaml -f compose.training.yaml up -d --wait mlflow
+```
+
+Run the training job:
+
+```bash
+docker compose -f compose.yaml -f compose.training.yaml run --rm trainer
+```
+
+The trainer is a one-off service and exits
+after completing the experiment.
+
+### Resource constraints
+
+| Resource | Configured limit |
+|---|---:|
+| CPU | 2 cores |
+| RAM | 1536 MiB |
+| PyTorch threads | 2 |
+
+The limits were verified using Linux cgroups:
+
+- CPU quota: 200000 / 100000.
+- Memory limit: 1610612736 bytes.
+
+### Training results
+
+| Parameter | Value |
+|---|---:|
+| Platform | Linux |
+| Architecture | ARM64 |
+| Python | 3.12.16 |
+| PyTorch | 2.16.0+cpu |
+| Training device | CPU |
+| Learning rate | 0.001 |
+| Epochs | 30 |
+| Hidden size | 32 |
+| Batch size | 16 |
+| Training samples | 113 |
+| Validation samples | 29 |
+| Initial training loss | 1.067952 |
+| Final training loss | 0.129881 |
+| Validation accuracy | 1.0 |
+| Validation macro F1 | 1.0 |
+| Experiment execution time | 2.026738 s |
+
+Experiment execution time includes MLflow
+communication and artifact logging.
+
+The observed validation performance does not
+imply perfect generalization.
+
+### Image size comparison
+
+| Image | Size, MiB |
+|---|---:|
+| FastAPI inference | 391.89 |
+| MLflow server | 1270.22 |
+| PyTorch training | 2436.55 |
+
+The training image includes substantially more
+dependencies than the inference image.
+
+### ONNX export and evaluation
+
+The model weights and scaler are downloaded
+from the containerized MLflow server.
+
+```bash
+uv run python scripts/export_container_model.py
+uv run python scripts/evaluate_container_model.py
+```
+
+The exported model contains embedded preprocessing,
+a dynamic batch dimension and ONNX opset 18.
+
+The original HW07 model remains unchanged.
+
+| Metric | HW07 | HW10 |
+|---|---:|---:|
+| Test samples | 36 | 36 |
+| Accuracy | 0.972222 | 0.972222 |
+| Macro F1 | 0.970962 | 0.970962 |
+| Correct predictions | 35 | 35 |
+| ONNX size, bytes | 13809 | 11577 |
+
+Both models produced identical predicted classes.
+
+The maximum probability difference was
+approximately 1.19e-7.
+
+The new ONNX model is tracked using DVC.
+
+### Model deployment
+
+The exported model can be mounted into
+the existing inference image.
+
+```bash
+docker run -d --name wine-api-hw10 -p 127.0.0.1:8003:8000 -v "$PWD/models/container_wine_classifier.onnx:/app/models/container_wine_classifier.onnx:ro" -e MODEL_PATH=/app/models/container_wine_classifier.onnx wine-classifier:hw08
+```
+
+If the HW08 image is unavailable, build it first:
+
+```bash
+docker build -t wine-classifier:hw08 .
+```
+
+Run deployment verification:
+
+```bash
+uv run python scripts/check_container_deployment.py
+```
+
+The verification compares predicted classes,
+probabilities and model checksums.
+
+### Optional NVIDIA GPU configuration
+
+The file `compose.gpu.yaml` defines an optional
+NVIDIA GPU configuration for compatible
+Linux AMD64 hosts.
+
+Requirements include:
+
+- NVIDIA GPU.
+- Compatible NVIDIA driver.
+- NVIDIA Container Toolkit.
+- A compatible PyTorch CUDA package index.
+
+Example build command:
+
+```bash
+docker compose -f compose.yaml -f compose.training.yaml -f compose.gpu.yaml build trainer
+```
+
+Example execution command:
+
+```bash
+docker compose -f compose.yaml -f compose.training.yaml -f compose.gpu.yaml run --rm trainer
+```
+
+The GPU configuration passed Compose syntax validation.
+
+Actual CUDA image building and GPU training were
+not tested because the development machine
+uses Apple Silicon.
+
+CPU training inside Docker was experimentally verified.
+
+### Automated testing
+
+Twelve additional device selection tests were added.
+
+| Metric | Result |
+|---|---:|
+| Passed tests | 95 |
+| Failed tests | 0 |
+| Package coverage | 96.77% |
+| Device selection coverage | 100% |
+
+GPU availability is simulated in device selection
+unit tests. These tests do not establish actual
+GPU execution compatibility.
+
+### Reports
+
+- [Container training](reports/container_training.json)
+- [ONNX export](reports/container_onnx_export.json)
+- [Model evaluation](reports/container_model_evaluation.json)
+- [Deployment validation](reports/container_deployment.json)
+
+### Results
+
+- CPU training inside Docker completed.
+- MLflow experiment tracking verified.
+- CPU and memory constraints verified.
+- Device-aware training implemented.
+- ONNX model exported and evaluated.
+- Model artifact versioned with DVC.
+- CUDA configuration prepared and syntax-checked.
+- Automated tests extended.
+- Existing DVC pipelines reproduced successfully.
 
 
 ## Tools

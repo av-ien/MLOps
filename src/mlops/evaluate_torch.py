@@ -17,17 +17,19 @@ def predict(
 ) -> tuple[list[int], list[int]]:
     """Return true labels and predicted classes."""
     model.eval()
+    device = next(model.parameters()).device
 
     y_true: list[int] = []
     y_pred: list[int] = []
 
     with torch.inference_mode():
         for features, targets in loader:
+            features = features.to(device)
             logits = model(features)
             predictions = logits.argmax(dim=1)
 
             y_true.extend(targets.tolist())
-            y_pred.extend(predictions.tolist())
+            y_pred.extend(predictions.cpu().tolist())
 
     return y_true, y_pred
 

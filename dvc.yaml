@@ -65,6 +65,7 @@ stages:
       - src/mlops/dvc_experiment.py
       - src/mlops/experiment_config.py
       - src/mlops/experiments.py
+      - src/mlops/device.py
       - src/mlops/model.py
       - src/mlops/dataset.py
       - src/mlops/train_torch.py
