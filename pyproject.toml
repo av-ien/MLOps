@@ -68,3 +68,9 @@ source = ["mlops"]
 [tool.coverage.report]
 fail_under = 90
 show_missing = true
+
+[tool.ty.src]
+exclude = [
+    "orchestration/airflow/dags/**",
+    "orchestration/airflow/tests/**",
+]
