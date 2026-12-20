@@ -1,0 +1,17 @@
+{
+    "dataset": "Wine",
+    "model_source": "CI training",
+    "random_state": 42,
+    "epochs": 100,
+    "train_samples": 142,
+    "test_samples": 36,
+    "accuracy": 0.9722222222222222,
+    "f1_macro": 0.9709618874773139,
+    "onnx_size_bytes": 11577,
+    "onnx_sha256": "074ab062ff461e76af30baa98794b4467de996c1f376a298da57a0c08d530aa3",
+    "onnx_validated": true,
+    "dynamic_batch": true,
+    "embedded_preprocessing": true,
+    "external_mlflow_required": false,
+    "external_dvc_remote_required": false
+}
