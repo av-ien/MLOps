@@ -98,8 +98,8 @@ stages:
       size: 736
     - path: src/mlops/train_torch.py
       hash: md5
-      md5: 9cb77dddb98d1c81057622e203c062ff
-      size: 1975
+      md5: 8d702f7263e6d81dd2e06336143bb8fd
+      size: 2096
     - path: uv.lock
       hash: md5
       md5: 0195c74603100167382c75a57e6abc13
@@ -130,8 +130,8 @@ stages:
       size: 1032
     - path: src/mlops/evaluate_torch.py
       hash: md5
-      md5: 4895e15628392520b649d7cd5af81b81
-      size: 1705
+      md5: 445b2eb1d1ca34e6ff887aaf16c286cc
+      size: 1799
     - path: src/mlops/metrics.py
       hash: md5
       md5: 6e74047fa8774ba4fb6d33264e063e7a
@@ -164,22 +164,26 @@ stages:
       hash: md5
       md5: e7716c990ca8c85bcb3d63e7840b317c
       size: 1032
+    - path: src/mlops/device.py
+      hash: md5
+      md5: b045d17e16f0e49b015cb5fa9e5ffe82
+      size: 940
     - path: src/mlops/dvc_experiment.py
       hash: md5
       md5: 516c6e4703d461caf5c795914ed8551d
       size: 1562
     - path: src/mlops/evaluate_torch.py
       hash: md5
-      md5: 4895e15628392520b649d7cd5af81b81
-      size: 1705
+      md5: 445b2eb1d1ca34e6ff887aaf16c286cc
+      size: 1799
     - path: src/mlops/experiment_config.py
       hash: md5
       md5: d71d2124f837e4148e53ee040bb166a0
       size: 937
     - path: src/mlops/experiments.py
       hash: md5
-      md5: 28de5513c24a4d49b02b95b7a8363663
-      size: 5004
+      md5: 3198dd5280584e0e941f01820e5ff36a
+      size: 5250
     - path: src/mlops/metrics.py
       hash: md5
       md5: 6e74047fa8774ba4fb6d33264e063e7a
@@ -190,8 +194,8 @@ stages:
       size: 736
     - path: src/mlops/train_torch.py
       hash: md5
-      md5: 9cb77dddb98d1c81057622e203c062ff
-      size: 1975
+      md5: 8d702f7263e6d81dd2e06336143bb8fd
+      size: 2096
     - path: uv.lock
       hash: md5
       md5: 0195c74603100167382c75a57e6abc13

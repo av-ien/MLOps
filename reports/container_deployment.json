@@ -1,0 +1,9 @@
+{
+    "samples": 178,
+    "http_status": 200,
+    "identical_predictions": true,
+    "probabilities_close": true,
+    "max_absolute_difference": 0.0,
+    "same_model_checksum": true,
+    "model_sha256": "d2acddf535e9e7735cf46caddb314e8717478c21c208aa5166d3655c6b919663"
+}

@@ -19,10 +19,13 @@ def train_epoch(
 ) -> float:
     """Train the model for one epoch."""
     model.train()
+    device = next(model.parameters()).device
     total_loss = 0.0
     total_samples = 0
 
     for features, targets in loader:
+        features = features.to(device)
+        targets = targets.to(device)
         optimizer.zero_grad()
 
         logits = model(features)

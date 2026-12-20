@@ -14,6 +14,7 @@ from torch.utils.data import TensorDataset
 
 from mlops.config import DEFAULT_CONFIG
 from mlops.dataset import create_dataloader
+from mlops.device import resolve_device
 from mlops.evaluate_torch import predict
 from mlops.metrics import calculate_metrics
 from mlops.model import WineClassifier
@@ -79,6 +80,7 @@ def run_experiment(
     hidden_size: int,
     batch_size: int = DEFAULT_CONFIG.batch_size,
     data_path: str | Path = "data/raw/wine.csv",
+    device_name: str = "cpu",
 ) -> dict[str, float]:
     """Train a model and track its experiment."""
     torch.manual_seed(DEFAULT_CONFIG.random_state)
@@ -96,7 +98,8 @@ def run_experiment(
         batch_size=batch_size,
     )
 
-    model = WineClassifier(hidden_size=hidden_size)
+    device = resolve_device(device_name)
+    model = WineClassifier(hidden_size=hidden_size).to(device)
 
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(
@@ -117,7 +120,7 @@ def run_experiment(
                 "num_classes": DEFAULT_CONFIG.num_classes,
                 "optimizer": "Adam",
                 "loss_function": "CrossEntropyLoss",
-                "device": "cpu",
+                "device": str(device),
                 "train_samples": len(train_data),
                 "val_samples": len(val_data),
             }
@@ -164,7 +167,10 @@ def run_experiment(
             model_path = Path(temp_dir) / "model.pt"
             scaler_path = Path(temp_dir) / "scaler.joblib"
 
-            torch.save(model.state_dict(), model_path)
+            cpu_state = {
+                key: value.detach().cpu() for key, value in model.state_dict().items()
+            }
+            torch.save(cpu_state, model_path)
             joblib.dump(scaler, scaler_path)
 
             mlflow.log_artifact(

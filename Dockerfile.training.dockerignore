@@ -1,0 +1,14 @@
+**
+
+!requirements-training.txt
+!params.yaml
+
+!src/
+!src/mlops/
+!src/mlops/*.py
+
+!scripts/
+!scripts/train_container.py
+
+**/__pycache__
+**/*.pyc

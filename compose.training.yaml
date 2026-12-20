@@ -1,0 +1,40 @@
+services:
+  mlflow:
+    stop_grace_period: 60s
+
+  trainer:
+    build:
+      context: .
+      dockerfile: Dockerfile.training
+      args:
+        TORCH_VERSION: "2.16.0"
+
+    image: wine-training:hw10
+
+    profiles:
+      - training
+
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      TRAIN_DEVICE: ${TRAIN_DEVICE:-cpu}
+      TORCH_NUM_THREADS: "2"
+      TRAIN_CONFIG: /app/params.yaml
+      TRAIN_DATA: /app/data/raw/wine.csv
+      TRAIN_REPORT: /app/reports/container_training.json
+
+    volumes:
+      - ./data/raw:/app/data/raw:ro
+      - ./params.yaml:/app/params.yaml:ro
+      - ./reports:/app/reports
+
+    networks:
+      - mlops-network
+
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+    cpus: 2.0
+    mem_limit: 1536m
+
+    restart: "no"
