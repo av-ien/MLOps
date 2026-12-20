@@ -2163,6 +2163,124 @@ identifiers and resource snapshots from the original experiment.
 - `reports/kubernetes_validation.json`
 
 
+
+## HW13 — CI/CD
+
+### Objective
+
+Automate code quality checks, testing, model training,
+ONNX export, Docker image validation and publication
+using GitHub Actions.
+
+### Implementation
+
+- Configured CI execution on push and pull request events.
+- Added manual workflow dispatch.
+- Automated Ruff linting, formatting and ty type checking.
+- Configured a cross-platform test matrix for Ubuntu and macOS.
+- Enforced a minimum test coverage of 90%.
+- Uploaded JUnit XML and coverage reports as workflow artifacts.
+- Implemented independent model training and ONNX export.
+- Automated Docker image building.
+- Implemented container health and inference smoke tests.
+- Configured automatic image publication to GitHub Container Registry.
+- Configured latest and commit-specific SHA image tags.
+- Fixed unavailable GitHub Actions references using valid versions.
+
+### CI/CD pipeline
+
+The workflow consists of three jobs:
+
+1. Code Quality — Ruff and ty.
+2. Tests — Pytest on Ubuntu and macOS.
+3. Model Build and Docker Validation — model training,
+   ONNX export, Docker build, smoke testing and publication.
+
+The Docker job starts only after successful completion
+of the quality and testing jobs.
+
+Image publication is enabled only for push events
+on the main branch.
+
+### Reproducible model training
+
+The CI pipeline trains a WineClassifier model directly
+from the Scikit-learn Wine dataset.
+
+The preprocessing scaler is fitted exclusively on
+the training subset and embedded into the ONNX model.
+
+The CI model is generated independently of the local
+MLflow server and DVC remote.
+
+Minimum accepted accuracy and macro-F1 are both 0.90.
+
+### Results
+
+| Metric | Result |
+| --- | --- |
+| Local pytest tests | 95 passed |
+| Local code coverage | 96.77% |
+| Local CI model accuracy | 97.22% |
+| Local CI model macro-F1 | 97.10% |
+| Pull request checks | 8/8 passed |
+| Ubuntu test job | Passed |
+| macOS test job | Passed |
+| Docker build | Passed |
+| Docker smoke test | Passed |
+| Main workflow status | Success |
+| Main workflow duration | 3 min 28 sec |
+| Workflow artifacts | 3 |
+| GHCR publication | Passed |
+
+### Container Registry
+
+The inference image is published to:
+
+    ghcr.io/av-ien/mlops:latest
+
+The workflow also publishes a commit-specific SHA tag.
+
+Package access depends on its visibility and permissions.
+
+The published image is built on an Ubuntu runner.
+Native ARM64 image publication is not configured.
+
+### GitHub Actions
+
+Workflow configuration:
+
+    .github/workflows/ci-cd.yml
+
+Workflow execution:
+
+https://github.com/av-ien/MLOps/actions
+
+### Reports
+
+- reports/ci_model_validation.json
+- reports/ci_cd_validation.json
+
+Additional model validation, Docker logs, JUnit XML
+and coverage reports are available as workflow artifacts.
+
+### Limitations
+
+GitHub Actions is used instead of GitLab CI.
+
+The test matrix covers multiple operating systems rather
+than multiple Python versions.
+
+The CI-trained model is not necessarily identical to the
+original model registered in MLflow.
+
+The local DVC remote is not accessed by GitHub runners.
+
+Continuous Delivery is implemented through automatic
+container image publication. Automatic deployment to
+Kubernetes is not implemented in HW13.
+
+
 ## Tools
 
 - Python 3.12
