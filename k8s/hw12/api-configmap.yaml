@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: wine-api-config
+  namespace: stage
+
+data:
+  APP_ENV: "stage"
+  APP_NAME: "Wine Classification API"
+  MODEL_PATH: "/app/models/wine_classifier.onnx"
+  LOG_LEVEL: "INFO"
+  MLFLOW_TRACKING_URI: "http://mlflow.stage.svc.cluster.local:5000"
+
+  application.yaml: |
+    application:
+      name: Wine Classification API
+      environment: stage
+      version: "1.0.0"
+
+    model:
+      name: WineClassifier
+      format: ONNX
+      input_features: 13
+      output_classes: 3
+
+    inference:
+      provider: CPUExecutionProvider
+      max_batch_size: 1024

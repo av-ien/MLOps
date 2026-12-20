@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wine-api
+  labels:
+    app: wine-api
+  namespace: stage
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: wine-api
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: wine-api
+    spec:
+      containers:
+      - name: api
+        image: wine-classifier:v1
+        imagePullPolicy: Never
+        ports:
+        - name: http
+          containerPort: 8000
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 2
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        envFrom:
+        - configMapRef:
+            name: wine-api-config
+        env:
+        - name: MODEL_PATH
+          valueFrom:
+            configMapKeyRef:
+              name: wine-api-config
+              key: MODEL_PATH
+        volumeMounts:
+        - name: application-config
+          mountPath: /etc/wine-api/config
+          readOnly: true
+        - name: application-secret
+          mountPath: /etc/wine-api/secrets
+          readOnly: true
+      volumes:
+      - name: application-config
+        configMap:
+          name: wine-api-config
+          items:
+          - key: application.yaml
+            path: application.yaml
+      - name: application-secret
+        secret:
+          secretName: wine-api-secret
+          defaultMode: 288
+      securityContext:
+        fsGroup: 999
