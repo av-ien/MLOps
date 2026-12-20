@@ -1,0 +1,12 @@
+{
+    "tracking_uri": "http://127.0.0.1:5002",
+    "experiment_id": "1",
+    "run_id": "33111ebec32549049ce7764502310edc",
+    "run_name": "compose-training-b129fd71",
+    "learning_rate": 0.001,
+    "epochs": 30,
+    "hidden_size": 32,
+    "batch_size": 16,
+    "val_accuracy": 1.0,
+    "val_f1_macro": 1.0
+}

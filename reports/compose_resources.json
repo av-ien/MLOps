@@ -1,0 +1,22 @@
+{
+    "compose_version": "5.8.1",
+    "architecture": "arm64",
+    "initial_build_seconds": 112.5,
+    "docker_memory_limit_gib": 3.825,
+    "services": {
+        "api": {
+            "image": "wine-classifier:hw09",
+            "image_size_bytes": 410929438,
+            "memory_usage_mib": 65.53,
+            "cpu_percent": 0.42,
+            "health": "healthy"
+        },
+        "mlflow": {
+            "image": "wine-mlflow:hw09",
+            "image_size_bytes": 1331924037,
+            "memory_usage_gib": 1.838,
+            "cpu_percent": 2.72,
+            "health": "healthy"
+        }
+    }
+}

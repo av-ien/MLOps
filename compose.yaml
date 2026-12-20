@@ -1,0 +1,45 @@
+name: mlops-hw09
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: wine-classifier:hw09
+
+    ports:
+      - "127.0.0.1:${API_PORT:-8002}:8000"
+
+    environment:
+      MODEL_PATH: /app/models/wine_classifier.onnx
+
+    networks:
+      - mlops-network
+
+    restart: unless-stopped
+
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow
+
+    image: wine-mlflow:hw09
+
+    ports:
+      - "127.0.0.1:${MLFLOW_PORT:-5002}:5000"
+
+    volumes:
+      - mlflow-data:/mlflow
+
+    networks:
+      - mlops-network
+
+    restart: unless-stopped
+
+networks:
+  mlops-network:
+    driver: bridge
+
+volumes:
+  mlflow-data:
