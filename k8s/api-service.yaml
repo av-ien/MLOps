@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: wine-api
+  labels:
+    app: wine-api
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: wine-api
+
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+      protocol: TCP

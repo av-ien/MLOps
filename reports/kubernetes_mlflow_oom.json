@@ -1,0 +1,12 @@
+{
+    "component": "MLflow",
+    "image": "wine-mlflow:hw09",
+    "host_memory_gib": 8,
+    "docker_memory_gib": 3.825,
+    "kubernetes_nodes": 4,
+    "container_memory_limit_mib": 1536,
+    "termination_reason": "OOMKilled",
+    "exit_code": 137,
+    "startup_successful": true,
+    "stable_operation": false
+}

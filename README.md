@@ -1861,6 +1861,132 @@ GPU execution compatibility.
 - Existing DVC pipelines reproduced successfully.
 
 
+
+## HW11 — Kubernetes
+
+### Objective
+
+Deploy the Wine Classification API and MLflow Tracking Server
+in a local Kubernetes cluster using Kind.
+
+### Implementation
+
+- Created a four-node Kubernetes cluster with one control plane
+  and three worker nodes.
+- Configured separate stage and production namespaces.
+- Created Deployment, ReplicaSet, Pod, ClusterIP and NodePort resources.
+- Configured CPU and memory requests and limits.
+- Implemented startup, readiness and liveness probes.
+- Demonstrated horizontal scaling from three to five replicas
+  and back to three replicas.
+- Verified automatic Pod recovery after manual deletion.
+- Performed a rolling update from wine-classifier:v1 to
+  wine-classifier:v2 and rolled back to the original version.
+- Verified cross-namespace HTTP communication.
+- Deployed MLflow with a SQLite backend and artifact storage.
+- Verified parameter, metric and artifact logging.
+
+### Resource optimization
+
+The original four-node cluster experienced MLflow OOMKilled
+errors on a MacBook with 8 GiB of RAM and approximately
+3.825 GiB allocated to Docker Desktop.
+
+An isolated Docker experiment demonstrated that MLflow
+could operate with a 2 GiB memory limit.
+
+A lightweight two-node Kind cluster was subsequently created
+with one control plane and one worker node.
+
+The original four-node cluster configuration was preserved.
+
+### Reproduce the lightweight deployment
+
+The Docker images and ONNX model artifacts must be available
+locally before deployment. Model artifacts are managed by DVC.
+
+```bash
+kind create cluster --name mlops-lite \
+  --config k8s/kind-config-lite.yaml
+
+kind load docker-image wine-classifier:v1 --name mlops-lite
+kind load docker-image wine-classifier:v2 --name mlops-lite
+kind load docker-image wine-mlflow:hw09 --name mlops-lite
+
+kubectl config use-context kind-mlops-lite
+
+kubectl apply -f k8s/namespaces.yaml
+
+kubectl apply -n stage -f k8s/api-deployment-lite.yaml
+kubectl apply -n stage -f k8s/api-service.yaml
+kubectl apply -n stage -f k8s/api-nodeport.yaml
+
+kubectl apply -n stage -f k8s/mlflow-deployment.yaml
+kubectl apply -n stage -f k8s/mlflow-service.yaml
+```
+
+### Access services
+
+Run the following commands in separate terminals:
+
+```bash
+kubectl port-forward -n stage service/wine-api 8004:8000
+kubectl port-forward -n stage service/mlflow 5003:5000
+```
+
+- FastAPI: http://127.0.0.1:8004/docs
+- MLflow: http://127.0.0.1:5003
+- NodePort: 30080, accessible within the Kind Docker network.
+
+### Integration tests
+
+```bash
+uv run python scripts/check_kubernetes.py
+uv run python scripts/check_kubernetes_mlflow.py
+```
+
+### Results
+
+| Metric | Result |
+| --- | --- |
+| Original Kubernetes nodes | 4 |
+| Lightweight Kubernetes nodes | 2 |
+| Successful internal MLflow health checks | 12/12 |
+| Matching inference predictions | 178/178 |
+| Maximum probability difference | 0.0 |
+| Invalid API input status | HTTP 422 |
+| MLflow tracking test | FINISHED |
+| MLflow artifact verification | Passed |
+| Pod restarts during final validation | 0 |
+| Unit and integration test suite | 95 passed |
+| Code coverage | 96.77% |
+
+### Limitations
+
+The original cluster was stopped because of local hardware
+constraints. The lightweight cluster uses a single API replica
+and a single MLflow replica.
+
+MLflow currently uses an emptyDir volume, which does not
+preserve data after Pod deletion. Persistent storage will be
+implemented in HW12.
+
+The rolling update and rollback were verified, but continuous
+availability during the update was not independently measured.
+
+The final stability results describe the observed test period,
+not a long-term production availability guarantee.
+
+### Reports
+
+- `reports/kubernetes_full_cluster.json`
+- `reports/kubernetes_lite_cluster.json`
+- `reports/kubernetes_mlflow_oom.json`
+- `reports/mlflow_memory_test.json`
+- `reports/kubernetes_mlflow_tracking.json`
+- `reports/kubernetes_validation.json`
+
+
 ## Tools
 
 - Python 3.12
