@@ -1,8 +1,8 @@
 """MLOps course project: wine classification."""
 
-from mlops.data import describe_dataset
-
 
 def main() -> None:
     """Run the dataset exploration."""
+    from mlops.data import describe_dataset
+
     describe_dataset()

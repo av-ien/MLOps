@@ -30,7 +30,7 @@ The Wine dataset from scikit-learn is used.
 | HW 05 | MLflow | Completed |
 | HW 06 | DVC experiments and PyTorch | Completed |
 | HW 07 | Model Registry and ONNX | Completed |
-| HW 08 | Docker | Pending |
+| HW 08 | Docker | Completed |
 | HW 09 | Docker Compose | Pending |
 | HW 10 | Docker in ML | Pending |
 | HW 11 | Kubernetes | Pending |
@@ -1022,15 +1022,11 @@ in the prediction module itself.
 ```python
 from mlops.onnx_inference import ONNXPredictor
 
-predictor = ONNXPredictor(
-    "models/wine_classifier.onnx"
-)
+predictor = ONNXPredictor("models/wine_classifier.onnx")
 
-features = [[
-    14.23, 1.71, 2.43, 15.6, 127.0,
-    2.8, 3.06, 0.28, 2.29, 5.64,
-    1.04, 3.92, 1065.0
-]]
+features = [
+    [14.23, 1.71, 2.43, 15.6, 127.0, 2.8, 3.06, 0.28, 2.29, 5.64, 1.04, 3.92, 1065.0]
+]
 
 probabilities = predictor.predict_proba(features)
 predictions = predictor.predict(features)
@@ -1103,6 +1099,226 @@ access to MLflow or DVC remote storage.
 - Overall package coverage reached 95.97%.
 
 
+
+## HW 08. Docker and REST API
+
+### Objectives
+
+- Develop a REST API for ONNX inference.
+- Implement input validation and batch predictions.
+- Containerize the inference service using Docker.
+- Separate inference and training dependencies.
+- Configure a non-root container user.
+- Implement container health checks.
+- Verify inference equivalence.
+- Extend automated testing.
+
+### Service architecture
+
+```mermaid
+graph TD
+    A[HTTP Client] --> B[FastAPI]
+    B --> C[Pydantic validation]
+    C --> D[ONNX Runtime]
+    D --> E[Wine classifier]
+    E --> F[Class probabilities]
+    F --> G[JSON Response]
+```
+
+The API loads the ONNX model once during
+application startup.
+
+The model contains feature standardization
+and does not require an external scaler.
+
+### REST API endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | / | Service information |
+| GET | /health | Health check |
+| GET | /model/info | Model metadata |
+| POST | /predict | Single prediction |
+| POST | /predict/batch | Batch prediction |
+| GET | /docs | Swagger UI |
+
+Input validation checks:
+
+- Exactly 13 numerical features per sample.
+- Finite feature values.
+- Float32 representability.
+- Batch sizes from 1 to 1024 samples.
+
+Invalid prediction requests return HTTP 422.
+
+### Local execution
+
+```bash
+uv sync --locked
+uv run uvicorn mlops.api:app --host 127.0.0.1 --port 8000
+```
+
+Swagger UI:
+
+http://127.0.0.1:8000/docs
+
+### Docker configuration
+
+The Docker image uses `python:3.12-slim`
+as its base image.
+
+The inference dependencies are specified in
+`requirements-inference.txt`.
+
+Only the required inference modules and
+the ONNX model are copied into the container.
+
+The container does not require PyTorch,
+Scikit-learn, Pandas, MLflow or DVC.
+
+The application runs as a non-root user
+and includes an HTTP health check.
+
+### Build and run
+
+The ONNX model must be available locally
+before building the image.
+
+If the configured DVC remote is accessible:
+
+```bash
+uv run dvc pull models/wine_classifier.onnx.dvc
+```
+
+Otherwise, reproduce the model using the
+registration and export instructions in HW07.
+
+Build the image:
+
+```bash
+docker build -t wine-classifier:hw08 .
+```
+
+Run the container:
+
+```bash
+docker run -d \
+  --name wine-api-hw08 \
+  -p 127.0.0.1:8001:8000 \
+  wine-classifier:hw08
+```
+
+Check container health:
+
+```bash
+docker ps
+curl http://127.0.0.1:8001/health
+```
+
+Containerized Swagger UI:
+
+http://127.0.0.1:8001/docs
+
+### Example prediction
+
+```bash
+curl -X POST http://127.0.0.1:8001/predict \
+  -H "Content-Type: application/json" \
+  -d '{"features":[14.23,1.71,2.43,15.6,127.0,2.8,3.06,0.28,2.29,5.64,1.04,3.92,1065.0]}'
+```
+
+### Docker image characteristics
+
+| Property | Value |
+|---|---|
+| Image | wine-classifier:hw08 |
+| OS | linux |
+| Architecture | arm64 |
+| Image size | 391.89 MiB |
+| User | appuser |
+| Container port | 8000 |
+| Host port | 8001 |
+| Health status | healthy |
+
+### Initial Docker performance observations
+
+| Metric | Result |
+|---|---:|
+| Initial image build | 31.5 s |
+| Cached image build | 1.0 s |
+| Observed container memory usage | 52.56 MiB |
+| Observed CPU usage | 0.59% |
+
+These values were recorded during the initial
+containerization on Apple Silicon.
+
+CPU and memory measurements represent a single
+runtime observation rather than a load test.
+
+### Inference equivalence
+
+Local and containerized APIs were compared
+using all 178 Wine dataset samples.
+
+| Metric | Result |
+|---|---|
+| Compared samples | 178 |
+| Local HTTP status | 200 |
+| Docker HTTP status | 200 |
+| Identical predicted classes | True |
+| Numerically equivalent probabilities | True |
+| Maximum absolute difference | 0.0 |
+
+This comparison validates deployment equivalence,
+not generalization performance.
+
+The SHA-256 checksums of the local ONNX model
+and the containerized model were identical.
+
+### Automated testing
+
+Fifteen additional API tests were implemented.
+
+Tests cover service metadata, health checks,
+model information, single and batch inference,
+and invalid prediction requests.
+
+The tests use temporary ONNX models and do not
+require running Docker or MLflow services.
+
+Before final warning cleanup:
+
+- Total tests passed: 83.
+- Overall package coverage: 96.44%.
+- API module coverage: 100%.
+- Minimum required coverage: 90%.
+
+### Reports
+
+- [Docker image metadata](reports/docker_image.json)
+- [Deployment equivalence](reports/docker_comparison.json)
+
+### Container management
+
+```bash
+docker logs wine-api-hw08
+docker stats --no-stream wine-api-hw08
+docker stop wine-api-hw08
+docker rm wine-api-hw08
+```
+
+### Results
+
+- REST API implemented.
+- Swagger UI available.
+- CPU inference successfully containerized.
+- Non-root execution verified.
+- Docker health checks configured.
+- Training dependencies excluded from the image.
+- Deployment equivalence verified.
+- Automated API testing implemented.
+
+
 ## Tools
 
 - Python 3.12
@@ -1126,6 +1342,9 @@ access to MLflow or DVC remote storage.
 - ONNX
 - ONNX Runtime
 - ONNX Script
+- FastAPI
+- Uvicorn
+- Docker
 
 ## References
 
@@ -1151,3 +1370,7 @@ access to MLflow or DVC remote storage.
 - https://onnx.ai/
 - https://onnxruntime.ai/
 - https://mlflow.org/docs/latest/ml/model-registry/
+
+- https://fastapi.tiangolo.com/
+- https://docs.docker.com/
+- https://www.uvicorn.org/

@@ -1,0 +1,14 @@
+{
+    "image": "wine-classifier:hw08",
+    "image_id": "sha256:db9948dace89b12576d1cb748a34ae13e745e96007ce361181c8550eb3d55dbe",
+    "size_bytes": 410929324,
+    "size_mib": 391.89,
+    "os": "linux",
+    "architecture": "arm64",
+    "user": "appuser",
+    "container": "wine-api-hw08",
+    "running": true,
+    "health": "healthy",
+    "host_port": 8001,
+    "container_port": 8000
+}

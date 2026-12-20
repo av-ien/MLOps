@@ -17,8 +17,8 @@ stages:
       size: 1367
     - path: uv.lock
       hash: md5
-      md5: 4ee9a54a0919e871e7851d2c716933c6
-      size: 867363
+      md5: 0195c74603100167382c75a57e6abc13
+      size: 872490
     outs:
     - path: data/processed
       hash: md5
@@ -42,8 +42,8 @@ stages:
       size: 876
     - path: uv.lock
       hash: md5
-      md5: 4ee9a54a0919e871e7851d2c716933c6
-      size: 867363
+      md5: 0195c74603100167382c75a57e6abc13
+      size: 872490
     outs:
     - path: models/model.joblib
       hash: md5
@@ -70,8 +70,8 @@ stages:
       size: 412
     - path: uv.lock
       hash: md5
-      md5: 4ee9a54a0919e871e7851d2c716933c6
-      size: 867363
+      md5: 0195c74603100167382c75a57e6abc13
+      size: 872490
     outs:
     - path: reports/metrics.json
       hash: md5
@@ -102,8 +102,8 @@ stages:
       size: 1975
     - path: uv.lock
       hash: md5
-      md5: 4ee9a54a0919e871e7851d2c716933c6
-      size: 867363
+      md5: 0195c74603100167382c75a57e6abc13
+      size: 872490
     outs:
     - path: models/wine_classifier.pt
       hash: md5
@@ -142,8 +142,8 @@ stages:
       size: 736
     - path: uv.lock
       hash: md5
-      md5: 4ee9a54a0919e871e7851d2c716933c6
-      size: 867363
+      md5: 0195c74603100167382c75a57e6abc13
+      size: 872490
     outs:
     - path: reports/torch_metrics.json
       hash: md5
@@ -194,8 +194,8 @@ stages:
       size: 1975
     - path: uv.lock
       hash: md5
-      md5: 4ee9a54a0919e871e7851d2c716933c6
-      size: 867363
+      md5: 0195c74603100167382c75a57e6abc13
+      size: 872490
     params:
       params.yaml:
         experiment.batch_size: 16

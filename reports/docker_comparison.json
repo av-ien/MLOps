@@ -1,0 +1,8 @@
+{
+    "samples": 178,
+    "local_status": 200,
+    "docker_status": 200,
+    "identical_predictions": true,
+    "probabilities_close": true,
+    "max_absolute_difference": 0.0
+}
