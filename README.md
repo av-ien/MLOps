@@ -31,7 +31,7 @@ The Wine dataset from scikit-learn is used.
 | HW 06 | DVC experiments and PyTorch | Completed |
 | HW 07 | Model Registry and ONNX | Completed |
 | HW 08 | Docker | Completed |
-| HW 09 | Docker Compose | Pending |
+| HW 09 | Docker Compose | Completed |
 | HW 10 | Docker in ML | Pending |
 | HW 11 | Kubernetes | Pending |
 | HW 12 | Kubernetes configuration | Pending |
@@ -1319,6 +1319,278 @@ docker rm wine-api-hw08
 - Automated API testing implemented.
 
 
+
+## HW 09. Docker Compose
+
+### Objectives
+
+- Deploy multiple services using Docker Compose.
+- Containerize the MLflow Tracking Server.
+- Configure container networking.
+- Manage persistent storage using Docker Volumes.
+- Configure environment variables.
+- Implement service health checks.
+- Verify data persistence after container recreation.
+- Perform integration checks.
+
+### Infrastructure architecture
+
+```mermaid
+graph TD
+    A[HTTP Client] --> B[FastAPI port 8002]
+    C[MLflow Client] --> D[MLflow port 5002]
+    B --> E[ONNX Runtime]
+    E --> F[ONNX model]
+    D --> G[Persistent Docker Volume]
+    G --> H[SQLite database]
+    G --> I[Model artifacts]
+    B -. Internal network check .-> D
+```
+
+The Compose project contains two independent services
+connected to a shared bridge network.
+
+| Service | Image | Host port | Container port |
+|---|---|---:|---:|
+| api | wine-classifier:hw09 | 8002 | 8000 |
+| mlflow | wine-mlflow:hw09 | 5002 | 5000 |
+
+The inference service does not depend on MLflow
+during prediction execution.
+
+### Project configuration
+
+The infrastructure is defined in `compose.yaml`.
+
+- Project: mlops-hw09.
+- Network: mlops-network.
+- Persistent volume: mlflow-data.
+- Restart policy: unless-stopped.
+- Health checks configured for both services.
+
+Environment variables are documented in `.env.example`.
+The local `.env` file is excluded from Git.
+
+### MLflow Tracking Server
+
+The MLflow container uses:
+
+- Python 3.12.
+- MLflow 3.18.2.
+- SQLite backend store.
+- Local artifact storage.
+- Persistent Docker Volume.
+- HTTP security middleware.
+
+The database and artifacts are stored under `/mlflow`.
+
+This configuration is intended for local educational use.
+Production deployment would require additional security
+and storage configuration.
+
+### Build and launch
+
+Ensure that the ONNX model from HW07
+is available locally before building the images.
+
+```bash
+cp .env.example .env
+docker compose config
+docker compose build
+docker compose up -d --wait
+docker compose ps
+```
+
+Default service URLs:
+
+- FastAPI: http://127.0.0.1:8002/docs
+- MLflow: http://127.0.0.1:5002
+
+### Network communication
+
+Both containers are connected to the same
+Docker bridge network.
+
+The API container can resolve the MLflow service
+using its DNS name:
+
+```text
+http://mlflow:5000/health
+```
+
+Internal HTTP communication was verified successfully.
+
+Container IP addresses may change after recreation,
+while Compose service names remain stable.
+
+### MLflow experiment
+
+The selected PyTorch configuration from HW06
+was trained on the host machine.
+
+Experiment parameters, metrics and model artifacts
+were stored in the containerized MLflow server.
+
+```bash
+uv run python scripts/compose_experiment.py
+```
+
+| Parameter | Value |
+|---|---:|
+| Learning rate | 0.001 |
+| Epochs | 30 |
+| Hidden size | 32 |
+| Batch size | 16 |
+| Training samples | 113 |
+| Validation samples | 29 |
+| Final training loss | 0.129881 |
+| Validation accuracy | 1.0 |
+| Validation macro F1 | 1.0 |
+
+Saved artifacts:
+
+- model/model.pt
+- preprocessing/scaler.joblib
+
+The perfect validation result was obtained
+on a small validation split and does not establish
+perfect generalization.
+
+### Persistent storage validation
+
+The following procedure was executed:
+
+```bash
+uv run python scripts/check_compose_persistence.py before
+
+docker compose down
+docker compose up -d --wait
+
+uv run python scripts/check_compose_persistence.py after
+```
+
+Both containers were removed and recreated.
+
+| Service | Previous container ID | New container ID |
+|---|---|---|
+| API | 66127a1dae3a | 9945a0d86778 |
+| MLflow | 74dd56a6c98f | cefbf410a8c8 |
+
+The named Docker Volume was preserved.
+
+| Persistence check | Result |
+|---|---|
+| Same experiment run | Passed |
+| Same parameters | Passed |
+| Same metrics | Passed |
+| Model weights SHA-256 | Passed |
+| Scaler SHA-256 | Passed |
+
+All persistence checks passed.
+
+Do not use `docker compose down -v`
+unless permanent deletion of the stored data
+is intended.
+
+### Integration checks
+
+The integration script verifies:
+
+- FastAPI health.
+- MLflow health.
+- Internal container networking.
+- Prediction equivalence.
+- Probability equivalence.
+- Invalid request handling.
+
+The script uses the HW08 reference API
+running on port 8001.
+
+If the reference container is not running,
+start it before executing the integration checks.
+
+```bash
+docker build -t wine-classifier:hw08 .
+docker run -d --name wine-api-hw08 -p 127.0.0.1:8001:8000 wine-classifier:hw08
+```
+
+Run the integration checks:
+
+```bash
+uv run python scripts/check_compose.py
+```
+
+| Metric | Result |
+|---|---:|
+| Compared samples | 178 |
+| Prediction agreement | 100% |
+| Maximum absolute difference | 0.0 |
+| Invalid request status | 422 |
+
+### Resource observations
+
+Measurements were collected on Apple Silicon.
+
+| Metric | FastAPI | MLflow |
+|---|---:|---:|
+| Image size, MiB | 391.89 | 1270.22 |
+| Memory usage, MiB | 65.53 | 1882.11 |
+| CPU usage, percent | 0.42 | 2.72 |
+
+Initial Compose build time: 112.5 seconds.
+
+The measurements represent individual runtime
+observations rather than a controlled load test.
+
+The inference service requires fewer resources
+than the experiment tracking infrastructure.
+
+### Automated testing
+
+All existing automated tests passed.
+
+| Metric | Result |
+|---|---:|
+| Passed tests | 83 |
+| Failed tests | 0 |
+| Overall package coverage | 96.45% |
+| Minimum coverage threshold | 90% |
+
+Docker Compose integration checks are implemented
+as separate scripts and require running services.
+
+### Reports
+
+- [MLflow experiment](reports/compose_experiment.json)
+- [Persistence validation](reports/compose_persistence.json)
+- [Integration results](reports/compose_integration.json)
+- [Resource observations](reports/compose_resources.json)
+
+### Infrastructure management
+
+```bash
+docker compose ps
+docker compose logs
+docker compose stop
+docker compose start
+docker compose down
+```
+
+The named volume is preserved when the infrastructure
+is stopped or removed without the volume deletion flag.
+
+### Results
+
+- Two Docker Compose services deployed.
+- Shared container network configured.
+- Persistent MLflow storage configured.
+- MLflow experiment completed.
+- Data persistence experimentally verified.
+- Inference equivalence confirmed.
+- Integration checks passed.
+- All 83 automated tests passed.
+
+
 ## Tools
 
 - Python 3.12
@@ -1345,6 +1617,7 @@ docker rm wine-api-hw08
 - FastAPI
 - Uvicorn
 - Docker
+- Docker Compose
 
 ## References
 
@@ -1374,3 +1647,5 @@ docker rm wine-api-hw08
 - https://fastapi.tiangolo.com/
 - https://docs.docker.com/
 - https://www.uvicorn.org/
+
+- https://docs.docker.com/compose/

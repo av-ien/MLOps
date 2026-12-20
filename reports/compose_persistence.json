@@ -1,0 +1,63 @@
+{
+    "before": {
+        "run_id": "33111ebec32549049ce7764502310edc",
+        "status": "FINISHED",
+        "params": {
+            "model_type": "MLP",
+            "learning_rate": "0.001",
+            "epochs": "30",
+            "hidden_size": "32",
+            "batch_size": "16",
+            "random_state": "42",
+            "input_size": "13",
+            "num_classes": "3",
+            "optimizer": "Adam",
+            "loss_function": "CrossEntropyLoss",
+            "device": "cpu",
+            "train_samples": "113",
+            "val_samples": "29"
+        },
+        "metrics": {
+            "train_loss": 0.12988137964785626,
+            "val_accuracy": 1.0,
+            "val_f1_macro": 1.0
+        },
+        "artifact_checksums": {
+            "model/model.pt": "a08b4a7927c4a29763046b58e5da391b72b3b81570422ff87580a26060a2da78",
+            "preprocessing/scaler.joblib": "c86ef79175f5377730eef3f0f2f098bcca552bb65ba6c24e47f92f5ef4ff1260"
+        }
+    },
+    "after": {
+        "run_id": "33111ebec32549049ce7764502310edc",
+        "status": "FINISHED",
+        "params": {
+            "model_type": "MLP",
+            "learning_rate": "0.001",
+            "epochs": "30",
+            "hidden_size": "32",
+            "batch_size": "16",
+            "random_state": "42",
+            "input_size": "13",
+            "num_classes": "3",
+            "optimizer": "Adam",
+            "loss_function": "CrossEntropyLoss",
+            "device": "cpu",
+            "train_samples": "113",
+            "val_samples": "29"
+        },
+        "metrics": {
+            "train_loss": 0.12988137964785626,
+            "val_accuracy": 1.0,
+            "val_f1_macro": 1.0
+        },
+        "artifact_checksums": {
+            "model/model.pt": "a08b4a7927c4a29763046b58e5da391b72b3b81570422ff87580a26060a2da78",
+            "preprocessing/scaler.joblib": "c86ef79175f5377730eef3f0f2f098bcca552bb65ba6c24e47f92f5ef4ff1260"
+        }
+    },
+    "same_run": true,
+    "same_parameters": true,
+    "same_metrics": true,
+    "same_artifacts": true,
+    "persistence_verified": true
+}
