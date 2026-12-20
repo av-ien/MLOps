@@ -1,0 +1,19 @@
+{
+    "cluster": "mlops-lite",
+    "namespace": "stage",
+    "pvc": "mlflow-data",
+    "pv": "pvc-1c921038-21b0-4f7a-9d15-41e4977f9f58",
+    "storage_class": "standard",
+    "provisioner": "rancher.io/local-path",
+    "capacity_gib": 2,
+    "access_mode": "ReadWriteOnce",
+    "reclaim_policy": "Delete",
+    "pvc_status": "Bound",
+    "database_integrity": "ok",
+    "database_sha256": "6773029972ad8977ad189285b2bb4d1d8686937dd4d8f1851d37e5bd9aa763f6",
+    "database_checksum_matches": true,
+    "migrated_run_id": "fa56e8e5fd574d2ca8c7df2cba409802",
+    "migrated_run_status": "FINISHED",
+    "artifact_verified": true,
+    "migration_successful": true
+}

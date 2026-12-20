@@ -1,0 +1,11 @@
+{
+    "cluster": "mlops-lite",
+    "api_environment_verified": true,
+    "configmap_file_verified": true,
+    "secret_files_verified": true,
+    "non_root_user_verified": true,
+    "secret_permissions": "0440",
+    "secret_group_id": 999,
+    "mlflow_environment_verified": true,
+    "configuration_verified": true
+}

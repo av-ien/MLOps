@@ -1,0 +1,15 @@
+{
+    "experiment_id": "2",
+    "run_id": "eb597f447d614e7c9f7d0b81b8bbc240",
+    "run_status": "FINISHED",
+    "parameters": {
+        "homework": "HW12",
+        "cluster": "mlops-lite",
+        "storage": "PersistentVolumeClaim",
+        "pvc": "mlflow-data",
+        "capacity_gib": "2"
+    },
+    "metrics": {
+        "persistence_test": 1.0
+    }
+}

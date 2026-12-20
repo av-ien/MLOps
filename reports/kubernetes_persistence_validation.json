@@ -1,0 +1,22 @@
+{
+    "cluster": "mlops-lite",
+    "old_pod": "mlflow-74f4584b5d-nhqp4",
+    "new_pod": "mlflow-74f4584b5d-k8qcl",
+    "old_pod_uid": "f22cfe10-2147-4488-a169-fdff9e68e48c",
+    "new_pod_uid": "cb36be2b-37da-462d-9c78-a0795c60d07c",
+    "pod_recreated": true,
+    "pod_ready": true,
+    "same_pvc": true,
+    "same_pv": true,
+    "pvc_name": "mlflow-data",
+    "pv_name": "pvc-1c921038-21b0-4f7a-9d15-41e4977f9f58",
+    "pvc_status": "Bound",
+    "hw11_run_id": "fa56e8e5fd574d2ca8c7df2cba409802",
+    "hw12_run_id": "eb597f447d614e7c9f7d0b81b8bbc240",
+    "hw11_run_preserved": true,
+    "hw12_run_preserved": true,
+    "parameters_preserved": true,
+    "metrics_preserved": true,
+    "artifacts_preserved": true,
+    "persistence_verified": true
+}

@@ -1987,6 +1987,182 @@ not a long-term production availability guarantee.
 - `reports/kubernetes_validation.json`
 
 
+
+## HW12 — Kubernetes Configuration and Persistent Storage
+
+### Objective
+
+Manage application configuration, sensitive data and persistent
+storage in Kubernetes while preserving existing MLflow experiments.
+
+### Implementation
+
+- Created separate ConfigMaps for FastAPI and MLflow.
+- Configured environment variables using envFrom and valueFrom.
+- Mounted application configuration as a read-only volume.
+- Created a demonstration Kubernetes Secret.
+- Mounted Secret files into the API container.
+- Configured fsGroup and restricted file permissions for
+  non-root Secret access.
+- Created a 2 GiB PersistentVolumeClaim.
+- Configured dynamic volume provisioning.
+- Created a consistent SQLite database backup.
+- Migrated the existing MLflow database and artifacts.
+- Verified database integrity and matching SHA-256 checksums.
+- Configured MLflow startup arguments using ConfigMap variables.
+- Verified data persistence after intentional Pod deletion.
+
+### Configuration and security
+
+The FastAPI container runs as a non-root user with UID 999
+and GID 999.
+
+Initially, Secret files were owned by root with permissions
+0400, which prevented the application user from reading them.
+
+The issue was resolved using Pod securityContext.fsGroup
+with GID 999 and Secret permissions 0440.
+
+The application can read the mounted Secret files without
+requiring root privileges or granting access to other users.
+
+### Storage configuration
+
+| Parameter | Value |
+| --- | --- |
+| StorageClass | standard |
+| Provisioner | rancher.io/local-path |
+| Capacity | 2 GiB |
+| Access mode | ReadWriteOnce |
+| Binding mode | WaitForFirstConsumer |
+| Reclaim policy | Delete |
+
+### Data migration
+
+The original MLflow SQLite database was backed up using
+the SQLite backup API.
+
+The database and artifacts were copied into a temporary
+migration Pod connected to the new PersistentVolumeClaim.
+
+Database integrity, the existing experiment and artifact
+contents were verified before replacing the MLflow deployment.
+
+The SHA-256 checksums of the local database backup and
+the database copied to the PVC were identical.
+
+### Persistence experiment
+
+The existing HW11 experiment was migrated from emptyDir
+to persistent storage.
+
+A new HW12 experiment was created after migration.
+
+The MLflow Pod was intentionally deleted and automatically
+recreated by its Deployment.
+
+The PVC and its associated PersistentVolume binding
+remained unchanged.
+
+Both runs, their parameters, metrics and artifacts were
+successfully retrieved after Pod recreation.
+
+### Results
+
+| Metric | Result |
+| --- | --- |
+| ConfigMap environment verification | Passed |
+| ConfigMap file verification | Passed |
+| Secret verification | Passed |
+| Non-root user verification | Passed |
+| Secret permissions | 0440 |
+| Database integrity | Passed |
+| Database checksum comparison | Identical |
+| Migrated runs | 1/1 |
+| Preserved runs after Pod deletion | 2/2 |
+| Preserved artifacts | 2/2 |
+| Pod recreation | Verified |
+| PVC preservation | Verified |
+| PV binding preservation | Verified |
+| Matching inference predictions | 178/178 |
+| Maximum probability difference | 0.0 |
+| Invalid API input status | HTTP 422 |
+| Final Pod restarts | 0 |
+| Pytest | 95 passed |
+| Code coverage | 96.77% |
+| Ruff and ty | Passed |
+| DVC pipeline | Up to date |
+
+### Deployment
+
+Use the lightweight Kubernetes cluster from HW11.
+
+Before replacing an existing MLflow deployment, back up
+and migrate its database and artifacts if necessary.
+
+Apply the manifests individually:
+
+```bash
+kubectl config use-context kind-mlops-lite
+
+kubectl apply -f k8s/hw12/api-configmap.yaml
+kubectl apply -f k8s/hw12/mlflow-configmap.yaml
+kubectl apply -f k8s/hw12/api-secret.yaml
+kubectl apply -f k8s/hw12/mlflow-pvc.yaml
+kubectl apply -f k8s/hw12/api-deployment.yaml
+kubectl apply -f k8s/hw12/mlflow-deployment.yaml
+```
+
+The migration Pod manifest is intended for temporary manual
+data migration and should not remain running.
+
+### Verification
+
+Start the required port-forward connections in separate
+terminals:
+
+```bash
+kubectl port-forward -n stage service/wine-api 8004:8000
+kubectl port-forward -n stage service/mlflow 5003:5000
+```
+
+Run the integration checks:
+
+```bash
+uv run python scripts/check_kubernetes_config.py
+uv run python scripts/check_kubernetes.py
+uv run python scripts/check_kubernetes_persistence.py
+```
+
+The persistence verification script uses the recorded run
+identifiers and resource snapshots from the original experiment.
+
+### Limitations and security
+
+- Secret values are demonstration credentials only.
+- Base64 encoding does not provide encryption.
+- Secret files are mounted but are not used for API authentication.
+- Some application configuration values are demonstration settings.
+- Local-path storage preserves data across Pod recreation
+  but does not guarantee recovery after cluster deletion.
+- Deleting the PVC can remove the associated storage because
+  the reclaim policy is Delete.
+- The requested storage capacity is not necessarily a strict
+  filesystem quota.
+- Local database backups are excluded from Git.
+- The single-replica deployment may be temporarily unavailable
+  during Pod recreation.
+
+### Reports
+
+- `reports/kubernetes_config_validation.json`
+- `reports/kubernetes_storage_migration.json`
+- `reports/kubernetes_persistence_before.json`
+- `reports/kubernetes_persistence_run.json`
+- `reports/kubernetes_persistence_validation.json`
+- `reports/kubernetes_validation.json`
+
+
 ## Tools
 
 - Python 3.12

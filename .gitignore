@@ -227,3 +227,6 @@ mlflow_storage/
 mlruns/
 mlartifacts/
 mlflow.db
+
+# Local Kubernetes backups
+.local-backups/

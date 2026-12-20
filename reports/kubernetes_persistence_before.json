@@ -1,0 +1,8 @@
+{
+    "pod_name": "mlflow-74f4584b5d-nhqp4",
+    "pod_uid": "f22cfe10-2147-4488-a169-fdff9e68e48c",
+    "pvc_name": "mlflow-data",
+    "pvc_uid": "1c921038-21b0-4f7a-9d15-41e4977f9f58",
+    "pv_name": "pvc-1c921038-21b0-4f7a-9d15-41e4977f9f58",
+    "pvc_status": "Bound"
+}
