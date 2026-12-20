@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow
+  labels:
+    app: mlflow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mlflow
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: mlflow
+    spec:
+      terminationGracePeriodSeconds: 60
+      containers:
+      - name: mlflow
+        image: wine-mlflow:hw09
+        imagePullPolicy: Never
+        ports:
+        - name: http
+          containerPort: 5000
+        args:
+        - mlflow
+        - server
+        - --host
+        - 0.0.0.0
+        - --port
+        - '5000'
+        - --backend-store-uri
+        - sqlite:////mlflow/mlflow.db
+        - --artifacts-destination
+        - /mlflow/artifacts
+        - --allowed-hosts
+        - localhost:*,127.0.0.1:*,mlflow:*,mlflow.stage.svc.cluster.local:*
+        - --workers
+        - '1'
+        env:
+        - name: OMP_NUM_THREADS
+          value: '1'
+        - name: OPENBLAS_NUM_THREADS
+          value: '1'
+        - name: MKL_NUM_THREADS
+          value: '1'
+        - name: NUMEXPR_NUM_THREADS
+          value: '1'
+        resources:
+          requests:
+            cpu: 250m
+            memory: 1024Mi
+          limits:
+            cpu: '2'
+            memory: 2Gi
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          periodSeconds: 10
+          failureThreshold: 60
+          timeoutSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          periodSeconds: 15
+          timeoutSeconds: 10
+          failureThreshold: 5
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          periodSeconds: 20
+          timeoutSeconds: 10
+          failureThreshold: 5
+        volumeMounts:
+        - name: mlflow-storage
+          mountPath: /mlflow
+      volumes:
+      - name: mlflow-storage
+        emptyDir: {}

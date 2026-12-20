@@ -1,0 +1,18 @@
+{
+    "cluster": "mlops-lite",
+    "control_plane_nodes": 1,
+    "worker_nodes": 1,
+    "ready_nodes": 2,
+    "api_replicas": 1,
+    "mlflow_replicas": 1,
+    "mlflow_memory_limit_mib": 2048,
+    "mlflow_cpu_limit": 2,
+    "successful_health_checks": 12,
+    "total_health_checks": 12,
+    "mlflow_restarts_after_test": 0,
+    "api_restarts_after_test": 0,
+    "control_plane_memory_mib": 714.6,
+    "worker_memory_gib": 2.047,
+    "docker_memory_gib": 3.825,
+    "stable_during_test": true
+}

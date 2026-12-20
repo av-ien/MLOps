@@ -1,0 +1,26 @@
+{
+    "cluster": "mlops-lite",
+    "total_nodes": 2,
+    "ready_nodes": 2,
+    "api_health": true,
+    "mlflow_health": true,
+    "samples": 178,
+    "identical_predictions": true,
+    "probabilities_close": true,
+    "max_probability_difference": 0.0,
+    "invalid_input_status": 422,
+    "pods": [
+        {
+            "name": "mlflow-59869f894d-wgps6",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0
+        },
+        {
+            "name": "wine-api-5f4bb776-x6qgx",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0
+        }
+    ]
+}

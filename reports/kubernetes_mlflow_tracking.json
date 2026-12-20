@@ -1,0 +1,9 @@
+{
+    "cluster": "mlops-lite",
+    "experiment_id": "1",
+    "run_id": "fa56e8e5fd574d2ca8c7df2cba409802",
+    "run_status": "FINISHED",
+    "parameters_verified": true,
+    "metrics_verified": true,
+    "artifact_verified": true
+}
